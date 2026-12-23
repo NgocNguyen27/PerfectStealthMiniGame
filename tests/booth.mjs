@@ -239,7 +239,7 @@ try {
   assert.match(await p.locator("#preview").textContent(), /Nimbus/);
   assert.equal(
     await p.textContent("header .tools #eventName"),
-    "Cloud 9 League of Legends Fan Event",
+    "CLOUD9 FAN EVENT",
   );
   assert.equal(
     await p.textContent("#tagline"),

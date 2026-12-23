@@ -9,7 +9,7 @@ Record the production build at normal speed. Keep the mouse away from the HP bar
 | Time | Picture and action | Audio and edit |
 |---|---|---|
 | 00:00–00:08 | Open on the two bolts colliding in the [close finish](gallery/03-replay.jpg). Hold the winner and lead long enough to read them. | Start with the impact sound, then the question. No title card before the action. |
-| 00:08–00:18 | Cut to the [booth menu](gallery/01-menu.jpg). Show two hands over A and L on one keyboard. | Frame only the keys and hands. Use willing participants. |
+| 00:08–00:18 | Cut to the [booth menu](gallery/01-menu.jpg). Keep CLOUD9 FAN EVENT and the title in frame, then show two hands over A and L on one keyboard. | Frame only the keys and hands. Use willing participants. |
 | 00:18–00:24 | Pick King of the Hill and Express BO1. Enter Linh and Minh. Keep Start match in view. | Briefly show the expected time and controls. |
 | 00:24–00:47 | Click Start match. Keep the countdown, [Cloud Shield](gallery/02-duel.jpg), returning boss, lethal window and winning strike in one take. | Match the cloud cue to the recording. If the wave differs, point to the actual incoming attack. Leave two seconds for game sound at the finish. |
 | 00:47–01:08 | Show a replay cycle. Hold the timeline and then the timing field. Use the supplied replay still for the exact 103 ms and 412 ms example. | If the recorded finish differs, use the same take throughout and update the hook, names, times and subtitles. The head-to-head margin and steal timing measure different intervals. |
@@ -91,6 +91,8 @@ Two fans share a keyboard and race for the last hit on Nimbus Sovereign. Watch t
 - 01:30 Spectator screen and local play
 - 01:46 Solo and booth operations
 - 02:10 Ready for the next pair
+
+Arena artwork — All six arena backgrounds were created with OpenAI image generation for Perfect Steal. The boss models and animated weather are rendered in the game.
 
 Music in gameplay footage — “Space Fighter Loop” by Kevin MacLeod (incompetech.com). Original track https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100672 • CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ • In-game playback starts at 0:40 with crossfades and volume changes.
 

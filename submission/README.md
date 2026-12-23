@@ -13,7 +13,8 @@ Read the [official rules](https://cloud9.devpost.com/rules) and [category brief]
 ## Outstanding before submission
 
 - [ ] **JetBrains tooling explanation.** Supply the actual tool, the action taken, a specific file or test and the result. Add this section to the Devpost description before submitting. Example structure for the author to complete — “I used [tool] to [action] in [file]. I verified [outcome] with [test].” This is a prompt, not a statement of work. A setup guide alone does not demonstrate use.
-- [ ] **Rights review.** Confirm the copyright holder in LICENSE. Check permission for every name, brand, image, voice and sound in the public repo, website and video. Verify provenance for `public/forest.png` and `public/arenas.png`. Confirm any required credits in the YouTube description. Avoid unlicensed marks or clips.
+- [x] **Background provenance.** All three background files (`public/forest.png`, `public/arenas.png` and `public/sky.png`) are documented in the [arena artwork credits](../public/fx/CREDITS.md#arena-artwork).
+- [ ] **Rights review.** Confirm the copyright holder in LICENSE. Check permission for every name, brand, image, voice and sound in the public repo, website and video. Confirm any required credits in the YouTube description. Avoid unlicensed marks or clips.
 - [ ] **Public source link.** Publish the reviewed source on GitHub, GitLab or Bitbucket. Confirm MIT is detected, all game files are present and the instructions work from a fresh checkout. Exclude credentials, local play records, personal notes, private IDE configuration and test profiles.
 - [ ] **Public web demo link.** Deploy the contents of `dist/` at the web root, using HTTPS. Verify `/?booth=1` and `/?display=1` in a signed-out browser. If the build changes the demo PIN, update the judge instructions. Use a unique non-sensitive PIN.
 - [ ] **Public video link.** Record the end-to-end gameplay loop on the intended device, including a new challenger taking a seat. Publish to YouTube as Public, under three minutes. Verify playback and captions while signed out.
@@ -22,11 +23,11 @@ Read the [official rules](https://cloud9.devpost.com/rules) and [category brief]
 
 ## Screenshot order and suggested captions
 
-These 1600 × 900 captures are from a single production-build browser session using scripted keyboard input and sample aliases. Use them as stills. They do not replace live gameplay footage.
+These 1600 × 900 captures are from production-build browser sessions using scripted keyboard input and sample aliases. Use them as stills. They do not replace live gameplay footage.
 
 | Image | Suggested caption |
 |---|---|
-| [01 · Menu](gallery/01-menu.jpg) | Two keys and one shared screen. Meet Nimbus Sovereign, the special event boss. |
+| [01 · Menu](gallery/01-menu.jpg) | CLOUD9 FAN EVENT · Meet Nimbus Sovereign, the special event boss. |
 | [02 · Duel](gallery/02-duel.jpg) | Watch the approaching attacks and time your cast around Cloud Shield. |
 | [03 · Replay](gallery/03-replay.jpg) | Blue beat Red by 103 ms. The winning hit landed 412 ms after the steal zone opened. |
 | [04 · Handoff](gallery/04-handoff.jpg) | Linh holds the seat. Kai enters as the new challenger. |

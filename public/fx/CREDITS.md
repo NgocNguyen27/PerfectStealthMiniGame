@@ -1,4 +1,18 @@
-# Perfect Steal — effects
+# Perfect Steal — art and audio credits
+
+## Arena artwork
+
+The three background images were generated for Perfect Steal with OpenAI image generation. They are bundled with the game and displayed behind the 3D bosses.
+
+| File | Arena use |
+| --- | --- |
+| `public/forest.png` | Storm Titan’s forest |
+| `public/arenas.png` | Four backdrops for Magma Golem, Frost Guardian, Void Serpent and Celestial Dragon |
+| `public/sky.png` | Nimbus Sovereign’s sky arena and event scorecard |
+
+The boss models are built in Babylon.js. The arena weather, lighting and particle effects are rendered at runtime.
+
+## Original and synthesized sounds
 
 The original Cloud Shield sound (`nimbus-wind.wav`) uses synthesized, filtered noise and stereo panning.
 

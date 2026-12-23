@@ -16,7 +16,7 @@ In Perfect Steal, one fan takes A and the other takes L. Both can see the same b
 
 Each player has one spell. Stormcall deals 1,000 damage and takes 400 milliseconds to land. An incoming missile might put the boss in range while your spell is in flight. Press too early and your rival can take the last hit during your cooldown. Wait too long and the arena itself can finish the boss.
 
-Booth Mode opens on Nimbus Sovereign. Its Cloud Shield can make every incoming strike miss. Six bosses change the timing problem through different attacks, defenses and arenas. Players can choose an Express duel, a best-of-three or best-of-five series, or a solo run against a computer opponent with ten difficulty levels.
+Booth Mode shows the CLOUD9 FAN EVENT label beside Settings and opens on Nimbus Sovereign. Its Cloud Shield can make every incoming strike miss. Six bosses change the timing problem through different attacks, defenses and arenas. Players can choose an Express duel, a best-of-three or best-of-five series, or a solo run against a computer opponent with ten difficulty levels.
 
 King of the Hill keeps the winner in their seat. The next challenger enters a name on the other side. Fans watching on a second monitor can follow the score and the local Top 10. When nobody is playing, a silent demo invites the next pair to join.
 
@@ -62,4 +62,4 @@ TypeScript, Babylon.js, WebGL 2, Web Audio, IndexedDB, BroadcastChannel, Vite, N
 
 ## Source and media
 
-The source code is available under the [MIT License](../LICENSE). See [distribution notices](../public/licenses/README.md) and [audio and sprite credits](../public/fx/CREDITS.md). The sky backdrop was generated with OpenAI image generation. Two short announcer lines were synthesized locally with Qwen3-TTS. The game uses its own boss models.
+The source code is available under the [MIT License](../LICENSE). See [distribution notices](../public/licenses/README.md) and [art and audio credits](../public/fx/CREDITS.md). We used OpenAI image generation to create the backgrounds for all six arenas (`forest.png`, `arenas.png` and `sky.png`). Two short announcer lines were synthesized locally with Qwen3-TTS. The game uses its own boss models.

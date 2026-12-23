@@ -15,7 +15,7 @@ Open the local URL printed by Vite. For subsequent sessions use the Run icon nex
 
 ## Judge walkthrough
 
-1. **Booth mode ON** is the default on first launch. Look for the Cloud 9 League of Legends Fan Event label beside Settings and Nimbus Sovereign labeled SPECIAL EVENT BOSS. Change modes via Settings.
+1. **Booth mode ON** is the default on first launch. Look for the CLOUD9 FAN EVENT label beside Settings and Nimbus Sovereign labeled SPECIAL EVENT BOSS. Change modes via Settings.
 2. Choose **Tutorial**. Press A (blue) or L (red) to hit the boss. Watch a single bomb take it down to 800 HP. Use the same key again to steal. Practice never affects rankings.
 3. Choose **Menu → King of the Hill**. Enter two names, play a series and challenge the winner. Watch the winning strike in slow motion. Try Save card at the end.
 4. Choose **Settings → Moderator settings** on the main menu. Use `0909` on the default demo build. Export JSON is safe to try. Reset records clears local scores after confirmation.
@@ -89,10 +89,10 @@ Run npm run test:booth with desktop Chrome installed for 100 accelerated Bo5 mat
 
 ## Effects
 
-Nimbus Sovereign is a procedural Babylon.js model with nine halo markers, animated wings and detachable plates. The original sky arena backdrop in `public/sky.png` was generated with OpenAI image generation. Its architecture, cloud motifs and pennants use no official team logo.
+Nimbus Sovereign is a procedural Babylon.js model with nine halo markers, animated wings and detachable plates. All six arenas use backgrounds generated with OpenAI image generation and stored in `public/forest.png`, `public/arenas.png` and `public/sky.png`. See the [arena artwork credits](public/fx/CREDITS.md#arena-artwork).
 
 The heavy impacts use a Babylon.js volumetric shader, a moving point light, a shockwave and ballistic debris. Flight sprites and sampled audio are bundled locally. See [asset sources and licenses](public/fx/CREDITS.md). Heavy attacks have edge countdowns and advance sound cues. The red bomb and amber meteor rings close at impact. Machine gun, arrow and energy attacks arrive without advance warning.
 
 ## License
 
-The original source code and documentation are under the [MIT License](LICENSE). The game’s media, third-party libraries, fonts and trademarks have separate terms. See the [distribution notices](public/licenses/README.md) and [audio and sprite credits](public/fx/CREDITS.md).
+The original source code and documentation are under the [MIT License](LICENSE). The game’s media, third-party libraries, fonts and trademarks have separate terms. See the [distribution notices](public/licenses/README.md) and [art and audio credits](public/fx/CREDITS.md).
