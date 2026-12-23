@@ -1,0 +1,8 @@
+.gcloudignore
+.git
+.idea
+.test-artifacts
+node_modules
+dist
+*.log
+.env*

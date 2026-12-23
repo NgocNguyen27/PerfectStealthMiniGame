@@ -1,0 +1,281 @@
+/* Match selection */
+#panel article:has(#matchPlan) {
+  width: min(52em, 95vw);
+  padding: 1.65em 2.1em;
+}
+#panel #formats {
+  margin: 1.1em 0 0.7em;
+  gap: 0.35em;
+}
+#panel #formats button {
+  font-size: 1.16em;
+  padding: 0.75em 0.2em;
+  white-space: nowrap;
+}
+#matchPlan {
+  background: #031422b8;
+  padding: 0.88em 1em;
+  margin-bottom: 1em;
+  border-block: 1px solid #74cbfb4d;
+}
+.planSummary {
+  color: #c0def0;
+  font-size: 1.15em;
+}
+.planSummary b {
+  color: #ffe6a6;
+}
+.lineup {
+  display: flex;
+  justify-content: center;
+  gap: 0.7em;
+  margin: 1em 0;
+}
+.lineup div {
+  width: 19%;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+}
+.lineup img {
+  width: min(6.4em, 100%);
+  border: 1px solid #be9b5c;
+  border-radius: 0.46em;
+  aspect-ratio: 1;
+  box-shadow: 0 0.35em 1em #0007;
+}
+.lineup b {
+  margin: 0.35em 0 0.2em;
+  line-height: 1.03;
+  font: 900 1.15em/1.05 "Barlow Condensed";
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.lineup small span::after {
+  content: " ·";
+}
+.lineup small {
+  color: #acceea;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4em;
+  color: #e8f4ff;
+  font-weight: 700;
+}
+.controls b {
+  color: #71dcff;
+  border-bottom: 2px solid;
+  padding: 0.25em;
+}
+.controls b:last-child {
+  color: #ff94a8;
+}
+#menu aside .row {
+  margin-bottom: 0.36em;
+}
+#bossTip {
+  font-size: 1.08em;
+  line-height: 1.3;
+  color: #e0f4ff;
+  font-weight: 700;
+  margin-bottom: 1.6em;
+  text-shadow:
+    0 1px 4px #001021,
+    0 1px 9px #001021;
+}
+#matchIntro {
+  position: absolute;
+  inset: 46% 5% auto;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  text-align: center;
+}
+#matchIntro div {
+  width: 29%;
+  background: linear-gradient(100deg, #051226fa, #062138dc);
+  color: #77e5ff;
+  padding: 0.82em;
+  border-bottom: 0.19em solid;
+  transform: skewX(-5deg);
+}
+#matchIntro div + div {
+  color: #ff8c9b;
+}
+#matchIntro small {
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font: 800 1.08em Barlow;
+}
+#matchIntro strong {
+  display: block;
+  color: white;
+  font: 900 2.1em "Barlow Condensed";
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  font-size: 0.82em;
+  color: #bad5e6;
+  gap: 0.25em;
+  padding: 0 0 1.2em;
+}
+.metrics b {
+  display: block;
+  color: #fff1bf;
+  font: 900 1.9em "Barlow Condensed";
+}
+.moderation .recordCounts div {
+  padding: 0.46em 0.15em;
+}
+#panel .moderation section {
+  padding: 0.68em 0;
+}
+#panel article:has(.moderation) h2 {
+  margin-bottom: 0.46em;
+}
+/* Center replay markers on the progress bar. */
+#finishTrack {
+  position: absolute;
+  left: -0.56em;
+  right: 0;
+  bottom: 100%;
+  background: #021323ed;
+  padding: 1.35em 1.8em;
+  border: 1px solid #93c7ed55;
+  pointer-events: none;
+  font-size: clamp(13px, 1.08vw, 18px);
+}
+#finishTrack > div {
+  height: 3px;
+  background: #48617a;
+  position: relative;
+}
+#finishTrack b {
+  display: block;
+  height: 100%;
+  background: #effbff;
+  transform-origin: left;
+}
+#finishTrack i {
+  position: absolute;
+  color: var(--winner);
+  left: var(--at);
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+#finishTrack .range {
+  height: 2.12em;
+  width: 4px;
+  background: #ffce43;
+  box-shadow: 0 0 7px #ffb40099;
+}
+#finishTrack .cast,
+#finishTrack .rival {
+  display: grid;
+  place-items: center;
+  width: 1.42em;
+  height: 1.36em;
+  border-radius: 0.23em;
+  border: 1.5px solid;
+  background: #061629;
+  font: 900 1em/1 Barlow;
+  z-index: 1;
+}
+#finishTrack .rival {
+  /* Keep the second key readable between the winning key and the bolt. */
+  left: clamp(calc(var(--cast-at) + 1.18em), var(--at), 100% - 1.05em);
+  color: var(--rival);
+}
+#finishTrack .impact {
+  z-index: 1;
+  width: 1.2em;
+  height: 1.68em;
+  background: currentColor;
+  clip-path: polygon(
+    48% 0,
+    100% 0,
+    59% 40%,
+    95% 40%,
+    18% 100%,
+    36% 56%,
+    4% 56%
+  );
+}
+.cinema #finishMedal {
+  top: 67%;
+}
+@media (max-aspect-ratio: 1/1) {
+  #matchIntro {
+    top: 60%;
+    inset-inline: 4%;
+  }
+  #matchIntro div {
+    width: 48%;
+  }
+  #matchIntro strong {
+    font-size: 1.85em;
+  }
+  #panel article:has(#matchPlan) {
+    padding: 1.4em 0.82em;
+  }
+  #matchPlan {
+    padding: 0.9em 0.45em;
+  }
+  .lineup {
+    gap: 0.34em;
+  }
+  .lineup b {
+    min-height: 2.1em;
+  }
+  .lineup small span {
+    display: block;
+  }
+  .lineup small span::after {
+    content: none;
+  }
+  .lineup small {
+    font-size: 0.91em;
+  }
+  #bossTip {
+    margin-bottom: 1.25em;
+  }
+}
+@media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 1/1) {
+  .cinema #finishMedal {
+    top: 58%;
+  }
+}
+
+#graphicsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.32em 0.65em;
+  border-bottom: 1px solid #a6d3ff30;
+  text-transform: uppercase;
+}
+#quality {
+  background: #021828;
+  color: #a7ebff;
+  font: inherit;
+  border: 1px solid #5495af;
+  border-radius: 0.25em;
+  padding: 0.3em;
+}
+#settings .options:has(#pinGate:not([hidden])) #graphicsRow {
+  display: none;
+}
+#settings .options button {
+  padding-block: 0.59em;
+}
+#matchIntro {
+  z-index: 6;
+}

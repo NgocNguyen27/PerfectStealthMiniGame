@@ -1,0 +1,512 @@
+/* Stormcall controls */
+.seat,
+#red {
+  width: 23em;
+  padding: 0.74em 1.1em;
+  gap: 1.18em;
+  isolation: isolate;
+  overflow: visible;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--tone) 16%, #03101a),
+    #04101af5 68%
+  );
+  border: 1px solid #b8995d;
+  border-bottom: 3px solid var(--tone);
+  box-shadow:
+    0 0.5em 2em #0007,
+    inset 0 0 0 3px #030e17;
+}
+#red {
+  background: linear-gradient(-110deg, #37141f, #100e18f5 68%);
+  --tone: #ff5366;
+}
+.identity {
+  min-width: 0;
+  flex: 1;
+}
+.identity small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.94em;
+  letter-spacing: 0.08em;
+}
+.identity em {
+  font-size: 1.04em;
+  letter-spacing: 0.045em;
+  white-space: nowrap;
+}
+.identity strong {
+  font-size: 1.72em;
+  display: block;
+}
+.stormIcon {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 5.8em;
+  aspect-ratio: 1;
+}
+.stormIcon svg {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(
+    0 0 0.42em color-mix(in srgb, var(--tone) 55%, transparent)
+  );
+}
+.stormIcon kbd {
+  position: absolute;
+  bottom: -0.22em;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 1.32em;
+  min-width: 1.75em;
+  width: auto;
+  font: 900 1.12em "Barlow Condensed";
+  padding: 0 0.28em;
+  border: 1px solid #d4b071;
+  border-radius: 0.16em;
+  background: #07101c;
+  color: #fff1c6;
+  box-shadow: 0 0.1em 0.2em black;
+}
+.stormIcon b {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #020814c9;
+  font: 900 2.3em "Barlow Condensed";
+  color: #fff;
+  text-shadow: 0 0.07em 0.1em #000;
+  font-variant-numeric: tabular-nums;
+}
+.stormIcon b:empty {
+  display: none;
+}
+.seat[data-skill="cooldown"] em {
+  color: #b8c9d6;
+}
+.seat[data-skill="cast"] {
+  border-color: var(--tone);
+  box-shadow:
+    0 0 1.5em var(--tone),
+    inset 0 0 2em color-mix(in srgb, var(--tone) 35%, transparent);
+}
+.seat[data-skill="cast"] strong,
+.seat[data-skill="cast"] em {
+  color: white;
+  text-shadow: 0 0 0.4em var(--tone);
+}
+.seat.denied em {
+  color: #ffb86b;
+}
+#series {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  justify-content: center;
+  font-family: Barlow, sans-serif;
+  text-transform: uppercase;
+}
+#series b {
+  font-size: 1.2em;
+  letter-spacing: 0.075em;
+  color: #69e2ff;
+  margin: 0 0.38em;
+  white-space: nowrap;
+  text-shadow: 0 2px 4px #000;
+}
+#series b:last-child {
+  color: #ff677a;
+}
+.step {
+  font: 900 1.21em/1.26 "Barlow Condensed";
+  min-width: 2.8em;
+  background: #061523de;
+  border: 1px solid #728486;
+  color: #bdced1;
+  transform: skew(-11deg);
+  box-shadow: 0 2px 3px #0009;
+  text-shadow: none;
+}
+.step.current {
+  color: #fff6cd;
+  border-color: #ffdf8e;
+  background: linear-gradient(#97622c, #402c19);
+  box-shadow:
+    0 0 0.65em #ffb23b92,
+    inset 0 0 0.25em #ffde87;
+}
+.step[data-side] {
+  background: var(--result);
+  border-color: white;
+  color: #03121c;
+}
+.step[data-side="0"] {
+  --result: #56dfff;
+}
+.step[data-side="1"] {
+  --result: #ff536b;
+}
+#victory {
+  width: min(84em, 94vw);
+  background: linear-gradient(
+    103deg,
+    color-mix(in srgb, var(--winner) 25%, #05101d),
+    #04111df7 54%
+  );
+  border-color: var(--winner);
+  border-left-width: 0.56em;
+  box-shadow:
+    0 0.5em 2em #000b,
+    inset 0 0 0 4px #03111c,
+    inset 0 0 0 5px #f4d99166;
+}
+#margin.close-finish {
+  font: 800 1.35em/1.2 Barlow;
+  color: #ffe39e;
+  font-variant-numeric: tabular-nums;
+}
+#winner {
+  font: italic 900 2.65em/1.05 "Barlow Condensed";
+  text-shadow: 0 2px 4px #000;
+  letter-spacing: 0.01em;
+}
+.booth #menu #tagline {
+  color: #92e7ff;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 800;
+}
+.booth #menu #hill {
+  background: linear-gradient(108deg, #075886, #06223b);
+  border-color: #8de5ff;
+  color: white;
+  box-shadow:
+    inset 0.22em 0 #55dfff,
+    0 0 1em #28bfff38;
+}
+@media (min-aspect-ratio: 1.01/1) {
+  .boss {
+    width: min(47em, 58vw);
+  }
+  .boss h1 {
+    font-size: 2.55em;
+  }
+  .boss .track {
+    height: 2.85em;
+  }
+}
+.track #hp {
+  font: 900 1.52em/1 "Barlow Condensed";
+  font-variant-numeric: tabular-nums;
+}
+.track #zone {
+  border-right: 0.24em solid #fff6af;
+  box-shadow: 2px 0 3px #471109;
+}
+.track.lethal {
+  outline: 0.18em solid #ffdc76;
+  box-shadow: 0 0 1em #ffac33a6;
+}
+.track.lethal + .hint:not(.block) {
+  background: #ffdf87;
+  color: #1a150c;
+  text-shadow: none;
+}
+#grade {
+  display: block;
+  color: var(--winner);
+  font: italic 900 1.32em/1.15 "Barlow Condensed";
+  letter-spacing: 0.06em;
+}
+.perfect #grade {
+  color: #ffdf86;
+  text-shadow: 0 0 0.7em #eea02977;
+}
+.cinema #victory::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-top: 2px solid var(--winner);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main.cinema:not(.reduced) #victory::after {
+    animation: finishLine 0.5s ease-out;
+  }
+  main.cinema.perfect:not(.reduced) #grade {
+    animation: award 0.42s 0.15s ease-out backwards;
+  }
+}
+@keyframes finishLine {
+  from {
+    transform: scaleX(0);
+    box-shadow: inset 0 1em 2em var(--winner);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes award {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em) scale(0.9);
+  }
+}
+
+#winScore {
+  font-size: 1.04em;
+  color: #ffe8ac;
+}
+#drawBanner {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 6%;
+  padding: 1.5em 3em;
+  width: min(52em, 94vw);
+  color: #fff2ca;
+  text-align: center;
+  box-shadow:
+    0 0.75em 2em #00101ecc,
+    inset 0 0 0 4px #021219,
+    inset 0 0 0 5px #d6b07177;
+  border: 1px solid #e7c37c;
+  background: linear-gradient(120deg, #282432f7, #06111bfa 65%);
+}
+#drawBanner small {
+  color: #ffdc8a;
+  text-transform: uppercase;
+  font-size: 1.2em;
+}
+#drawReason {
+  display: block;
+  font: italic 900 2.6em "Barlow Condensed";
+  margin: 0.1em 0;
+  text-transform: uppercase;
+}
+#drawNext {
+  font: 800 1.34em Barlow;
+  color: white;
+}
+.unclaimed footer,
+.unclaimed .danger {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main:not(.reduced) .step.current {
+    animation: glint 1.25s ease-in-out infinite alternate;
+  }
+  main:not(.reduced) .step.secured {
+    animation: claim 0.72s both;
+  }
+  main:not(.reduced) .seat[data-skill="cast"] .identity {
+    animation: flare 0.4s ease-out;
+  }
+  main:not(.reduced) .seat[data-skill="cast"] .stormIcon {
+    animation: zoomSkill 0.4s ease-out;
+  }
+  main:not(.reduced) .seat.denied {
+    animation: refuse 0.23s;
+  }
+  main:not(.reduced).cinema #victory,
+  main:not(.reduced) #drawBanner {
+    animation: reveal 0.32s ease-out;
+  }
+}
+@keyframes glint {
+  to {
+    filter: brightness(1.4);
+  }
+}
+@keyframes claim {
+  0% {
+    background: #f2bc68;
+  }
+  33% {
+    background: #fff;
+    transform: skew(-11deg) scale(1.2);
+    box-shadow: 0 0 1.45em var(--result);
+  }
+  100% {
+    box-shadow: 0 0 0.4em var(--result);
+  }
+}
+@keyframes zoomSkill {
+  0% {
+    transform: scale(0.86);
+  }
+  40% {
+    transform: scale(1.18);
+  }
+}
+@keyframes flare {
+  0% {
+    transform: translateY(0.4em);
+  }
+  33% {
+    transform: translateY(-0.22em);
+  }
+}
+@keyframes refuse {
+  25%,
+  75% {
+    translate: -0.24em;
+  }
+  50% {
+    translate: 0.24em;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 0.8em;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .seat,
+  #red {
+    width: 48%;
+    font-size: 1.06em;
+    padding: 1.05em 0.65em;
+    gap: 0.55em;
+  }
+  .stormIcon {
+    width: 5em;
+  }
+  .identity em {
+    font-size: 1em;
+  }
+  .identity small {
+    font-size: 0.9em;
+    letter-spacing: 0.02em;
+  }
+  .identity strong {
+    font-size: 1.48em;
+  }
+  #series {
+    font-size: 1.19em;
+  }
+  #winner {
+    font-size: 2.35em;
+  }
+  #victory {
+    padding: 1.45em;
+  }
+  #winScore {
+    font-size: 0.95em;
+    letter-spacing: 0.08em;
+    white-space: normal;
+  }
+  #drawBanner {
+    bottom: 10%;
+    padding: 1.8em 0.9em;
+  }
+}
+
+/* The round clock controls visibility. Motion is decorative only. */
+#countdown:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #01081744, #010916aa);
+  color: #ffe3a1;
+  font-size: min(16vh, 18vw);
+}
+#countdown b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(6em, 94vw);
+  height: 1.34em;
+  font:
+    bold 1em/1 Georgia,
+    serif;
+  text-shadow:
+    0 0.04em #935723,
+    0 0 0.25em #ffa60088;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #071427e8 33% 67%,
+    transparent
+  );
+  border-block: 0.018em solid;
+  border-image: linear-gradient(90deg, transparent, currentColor, transparent) 1;
+}
+#countdown b::before,
+#countdown b::after {
+  content: "";
+  position: absolute;
+  width: 0.15em;
+  height: 0.15em;
+  border: 0.023em solid currentColor;
+  transform: rotate(45deg);
+  box-shadow:
+    inset 0 0 0 0.035em #102140,
+    0 0 0.14em currentColor;
+  background: currentColor;
+  left: 24%;
+}
+#countdown b::after {
+  left: auto;
+  right: 24%;
+}
+#countdown[data-beat="GO!"] {
+  color: #a1fff5;
+  background: none;
+  font-size: min(12vh, 14vw);
+}
+#countdown[data-beat="GO!"] b {
+  text-shadow:
+    0 0.04em #126368,
+    0 0 0.24em #58ffe6aa;
+}
+main:not(.reduced) #countdown b {
+  animation: roundBeat 1s ease-out both;
+}
+main:not(.reduced) #countdown[data-beat="GO!"] b {
+  animation: roundGo 0.44s ease-out both;
+}
+@keyframes roundBeat {
+  0% {
+    opacity: 0.45;
+    transform: scale(1.32);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+  28%,
+  81% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.3;
+    transform: scale(0.88);
+  }
+}
+@keyframes roundGo {
+  0% {
+    transform: scale(0.7);
+  }
+  30%,
+  65% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.32);
+  }
+}

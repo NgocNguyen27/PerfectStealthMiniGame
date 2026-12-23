@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Perfect Steal</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main class="home">
+      <div id="boot">Loading Perfect Steal…</div>
+      <canvas id="arena"></canvas>
+      <header>
+        <nav id="lessonNav" aria-label="Practice">
+          <button id="rulesLesson">Rules</button>
+        </nav>
+        <div class="brand wordmark" aria-label="Perfect Steal">
+          <span>Perfect</span
+          ><svg viewBox="0 0 42 66" aria-hidden="true">
+            <path fill="#ffbb43" d="M25 1H41L23 25H38L4 65L16 36H2Z" />
+            <path fill="#fff6bb" d="M25 1H41L2 36Z" />
+            <path fill="#ffe994" d="M16 36L38 25L4 65Z" /></svg
+          ><span>Steal</span>
+        </div>
+        <div class="tools">
+          <span id="eventName">Cloud 9 League of Legends Fan Event</span>
+          <span id="soundPrompt" hidden>Tap or press a key for sound</span>
+          <button id="restart" aria-label="Back to Menu" title="Back to Menu (Esc)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12H4m7-7-7 7 7 7" />
+            </svg>
+            <span><span>Back to </span>Menu</span>
+          </button>
+          <button
+            id="settingsOpen"
+            aria-haspopup="dialog"
+            aria-label="Settings"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7h4m4 0h10M3 17h10m4 0h4" />
+              <circle cx="9" cy="7" r="2" />
+              <circle cx="15" cy="17" r="2" />
+            </svg>
+            <span>Settings</span><b id="boothLabel">Booth mode</b>
+          </button>
+        </div>
+      </header>
+      <dialog id="settings" aria-labelledby="settingsTitle">
+        <div class="settingsHead">
+          <h2 id="settingsTitle">Settings</h2>
+          <button id="settingsClose" aria-label="Close settings" autofocus>
+            ×
+          </button>
+        </div>
+        <div class="options">
+          <button id="boothSwitch" role="switch" aria-checked="false">
+            <span
+              >Booth mode<small
+                >Cloud9 arena · Winner stays · Auto demo</small
+              ></span
+            >
+          </button>
+          <button id="sound" role="switch" aria-checked="true">Sound</button>
+          <div id="mix">
+            <label>Music <input id="musicVolume" type="range" value="20" min="0" max="100" /><output for="musicVolume">20%</output></label>
+            <label>SFX <input id="sfxVolume" type="range" value="100" min="0" max="100" /><output for="sfxVolume">100%</output></label>
+          </div>
+          <label id="graphicsRow">Graphics
+            <select id="quality" aria-label="3D render quality">
+              <option value="100">Native · 100%</option>
+              <option value="85">Balanced · 85%</option>
+              <option value="70">Performance · 70%</option>
+            </select>
+          </label>
+          <button id="motion" role="switch" aria-checked="false">
+            Reduced motion
+          </button>
+          <button id="full" role="switch" aria-checked="false">
+            Fullscreen
+          </button>
+          <button id="moderator" aria-expanded="false">
+            Moderator settings <span>PIN ›</span>
+          </button>
+          <form id="pinGate" hidden>
+            <p>Enter the event PIN to manage saved scores on this device.</p>
+            <label for="pin">Moderator PIN</label>
+            <input
+              id="pin"
+              type="password"
+              inputmode="numeric"
+              maxlength="8"
+              autocomplete="off"
+              required
+            />
+            <button>Unlock</button>
+            <button id="pinBack" type="button">‹ Back to settings</button>
+          </form>
+          <div id="settingsNote" role="status"></div>
+        </div>
+      </dialog>
+      <section class="boss">
+        <div id="round">CUSTOM DUEL &nbsp; / &nbsp; BEST OF 3</div>
+        <h1 id="bossName">Storm Titan</h1>
+        <div class="track">
+          <div id="health"></div>
+          <div id="zone"></div>
+          <div id="armor"></div>
+          <strong id="hp">6,000 / 6,000</strong>
+        </div>
+        <div class="hint" id="hint"><b>▼</b> 1,000 HP STEAL ZONE</div>
+      </section>
+      <div id="damage"></div>
+      <div id="call"></div>
+      <div id="countdown" role="status" hidden></div>
+
+      <div id="matchIntro" hidden></div>
+      <div id="recording"><span>REC</span><b id="shotName"></b></div>
+      <div id="scan"></div>
+      <div id="gradeTag" aria-hidden="true"><strong></strong></div>
+      <div id="finishCue" aria-hidden="true">
+        <div id="finishRays"></div>
+        <div id="finishMedal"><span></span><strong></strong></div>
+      </div>
+      <div id="victory" role="status">
+        <div>
+          <small id="winScore"></small><strong id="winner"></strong
+          ><span id="margin"></span>
+        </div>
+        <div id="reaction">
+          <small>Steal timing</small><b id="reactionMs"></b>
+          <strong id="grade"></strong>
+        </div>
+        <div id="finishTrack"></div>
+        <button id="nextGame">Next Game　›</button>
+      </div>
+      <div id="drawBanner" role="status" hidden>
+        <small id="drawTitle"></small><strong id="drawReason"></strong
+        ><span id="drawNext"></span>
+      </div>
+      <footer>
+        <button id="blue" class="seat">
+          <span class="identity"
+            ><small>PLAYER 1</small><strong>BLUE</strong><em>READY</em></span
+          >
+        </button>
+        <section id="center">
+          <div id="message"></div>
+
+          <div id="tip">3 s cooldown. Land the last hit.</div>
+          <button id="retryLesson" hidden>Retry</button>
+          <button id="soloLesson" hidden>Play solo</button>
+        </section>
+        <button id="red" class="seat">
+          <span class="identity"
+            ><small>PLAYER 2</small><strong>RED</strong><em>READY</em></span
+          >
+        </button>
+      </footer>
+
+      <section id="menu">
+        <article>
+          <h2 class="wordmark" aria-label="Perfect Steal">
+            <span>Perfect</span
+            ><svg viewBox="0 0 42 66" aria-hidden="true">
+              <path fill="#ffbb43" d="M25 1H41L23 25H38L4 65L16 36H2Z" />
+              <path fill="#fff6bb" d="M25 1H41L2 36Z" />
+              <path fill="#ffe994" d="M16 36L38 25L4 65Z" /></svg
+            ><span>Steal</span>
+          </h2>
+          <p id="tagline">Time your strike. Land the last hit.</p>
+          <button id="solo" class="mode">
+            <svg viewBox="0 0 40 40">
+              <path d="M23 2 7 23h11l-2 15 17-23H21Z" /></svg
+            ><span
+              >Solo vs AI<small>BO1 · Random boss · Endless streak</small></span
+            >
+          </button>
+          <button id="hill" class="mode">
+            <svg viewBox="0 0 40 40">
+              <path
+                d="M3 10l10 9 7-13 7 13 10-9-5 18H8zM8 33h24M20 19v5"
+              /></svg
+            ><span
+              >King of the Hill<small
+                >Winner stays · Build your win streak</small
+              ></span
+            >
+          </button>
+          <button id="duel" class="mode">
+            <svg viewBox="0 0 40 40">
+              <path
+                d="M6 5l6 1 21 24-3 3L6 11zM24 32l9-9m-2 8 5 5M5 36l5-5m-3-8 9 9m-7-2 7-8m6-8 7-8 6-1-1 6-8 9M11 32l8-8"
+              /></svg
+            ><span>Custom Duel<small>Two players · One keyboard</small></span>
+          </button>
+          <div class="row links">
+            <button id="guide">Tutorial</button>
+            <button id="readRules">How to play</button>
+            <button id="scores">High scores</button>
+            <button id="watch">Watch demo</button>
+          </div>
+          <div id="record"></div>
+        </article>
+        <aside>
+          <div class="eyeline" id="number"></div>
+          <div class="row">
+            <button id="prev" aria-label="Previous boss">‹</button>
+            <div id="preview"></div>
+            <button id="next" aria-label="Next boss">›</button>
+          </div>
+          <div id="bossTip"></div>
+          <div id="quick">Press <b>A</b> or <b>L</b> to join</div>
+        </aside>
+      </section>
+      <section id="panel" hidden></section>
+      <section id="demo" hidden aria-label="Attract mode leaderboard"></section>
+    </main>
+    <script type="module" src="/src/entry.ts"></script>
+  </body>
+</html>
