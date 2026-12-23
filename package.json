@@ -1,5 +1,6 @@
 {
   "name": "perfect-steal",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {

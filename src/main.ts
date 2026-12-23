@@ -1134,8 +1134,9 @@ function update(t: number) {
       (cpuSide(r.winner) ? " CPU" : "") +
       " has defeated " +
       bosses[battle.boss].name;
+    const matchOver = scores.includes(target());
     el("winScore").textContent =
-      (scores.includes(target())
+      (matchOver
         ? "Match victory"
         : "Round " + (scores[0] + scores[1]) + " won") +
       "   /   Blue " +
@@ -1143,7 +1144,7 @@ function update(t: number) {
       " – " +
       scores[1] +
       " Red";
-    el("nextGame").textContent = "Next Game　›";
+    el("nextGame").textContent = matchOver ? "Results" : "Next Game　›";
     if (mode === "solo") {
       const won = r.winner === human;
       el("winScore").textContent =

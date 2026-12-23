@@ -50,8 +50,8 @@ The idle screen loops a short in-engine example. First a shot hits too early, le
 | Ready | Boss name, round progress, both controls and **“3 s cooldown”** | Three-second countdown (3 → 2 → 1 → GO!). Restart the countdown if focus is lost during the intro. Accept fresh presses only after GO |
 | Combat | Shared HP, lethal band, incoming attacks and two shot indicators | Lethal impact or round timeout |
 | Resolve | Freeze on contact for 160 ms. Show the credited player or reason for a tie | Winning hit enters replay. An unresolved exchange enters sudden death |
-| Replay | Winning trajectory, final HP before impact and result | Loop until Next Game or Space |
-| Round result | Flash the winning side’s color on the current segment. Show the winning side, grade and replay timeline with casts, entry into the 1,000 HP zone and impact. Ryan announces only Incredible and Perfect Steal, once per win | Advance on Next Game. An unclaimed kill or tie triggers a three-second countdown to sudden death |
+| Replay | Winning trajectory, final HP before impact and result | Loop until the player selects Next Game, Results or presses Space |
+| Round result | Flash the winning side’s color on the current segment. Show the winning side, grade and replay timeline with casts, entry into the 1,000 HP zone and impact. Ryan announces only Incredible and Perfect Steal, once per win | Use Next Game between rounds and Results on the deciding round. An unclaimed kill or tie triggers a three-second countdown to sudden death |
 | Match result | Winner, final score, current streak and venue record | Hill winner stays indefinitely. Other modes offer a rematch for 10 s |
 | Reset | Clear transient state and restore default camera, sound mix and HUD | Return to attract or reopen the vacant seat |
 
@@ -200,7 +200,7 @@ Use a fixed three-quarter view during play. Avoid camera movement, glare and lar
 
 ### Replay direction
 
-Each winning round loops from the gameplay angle. The boss and painted background zoom together to 1.3× at impact and return to 1× during the collapse. A red REC dot identifies replay playback. The bottom banner shows the winning seat, pilot, score, and timing or HP. Next Game and Space advance to the next round or open match results. The handoff timer starts when match results open.
+Each winning round loops from the gameplay angle. The boss and painted background zoom together to 1.3× at impact and return to 1× during the collapse. A red REC dot identifies replay playback. The bottom banner shows the winning seat, pilot, score, and timing or HP. Choose Next Game between rounds or Results after a match win. Space activates the same action. The handoff timer starts when match results open.
 
 | Time per loop | Playback |
 | --- | --- |
@@ -308,7 +308,7 @@ Run a first session with at least ten people unfamiliar with the prototype. Log 
 
 ## 11. Hackathon delivery
 
-Use [MINIGAME-RULES.md](./MINIGAME-RULES.md) for the local checklist. Verify final requirements against [Official Rules](https://cloud9.devpost.com/rules) and [Submission Specifics](https://cloud9.devpost.com/details/submission-specifics). The analytics project in HACKATHON.md is separate.
+Verify final requirements against [Official Rules](https://cloud9.devpost.com/rules) and [Submission Specifics](https://cloud9.devpost.com/details/submission-specifics).
 
 - Use an eligible JetBrains tool during development. WebStorm is the planned IDE. Document real examples such as debugging impact order and running simulation tests.
 - Keep all names, artwork, models, sounds and UI original or appropriately licensed. Track source, license and redistribution rights for each third-party asset. No Riot game content is needed.

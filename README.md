@@ -18,7 +18,7 @@ Open the local URL printed by Vite. For subsequent sessions use the Run icon nex
 1. **Booth mode ON** is the default on first launch. Look for the Cloud 9 League of Legends Fan Event label beside Settings and Nimbus Sovereign labeled SPECIAL EVENT BOSS. Change modes via Settings.
 2. Choose **Tutorial**. Press A (blue) or L (red) to hit the boss. Watch a single bomb take it down to 800 HP. Use the same key again to steal. Practice never affects rankings.
 3. Choose **Menu → King of the Hill**. Enter two names, play a series and challenge the winner. Watch the winning strike in slow motion. Try Save card at the end.
-4. Choose **Settings → Moderator settings** on the main menu. Enter the demo PIN supplied with the submission. Export JSON is safe to try. Reset records clears local scores after confirmation.
+4. Choose **Settings → Moderator settings** on the main menu. Use `0909` on the default demo build. Export JSON is safe to try. Reset records clears local scores after confirmation.
 
 ## Play
 
@@ -28,7 +28,7 @@ Open the local URL printed by Vite. For subsequent sessions use the Run icon nex
 - **Steal timing** measures the time from the latest drop to 1,000 effective HP or less (including armor) until the winning strike lands. A perfectly predicted strike can show 0 ms. The grades are Perfect Steal (0–25 ms), Incredible (26–75), Excellent (76–150), Great (151–300) and Secured (301+). Grades do not affect wins or records. With sound enabled, Ryan calls out Perfect Steal and Incredible once when the badge appears. Other grades have no voice line. Replays never repeat the callout.
 - Solo vs AI is an endless run of BO1 games. Enter a display name or leave it blank for a generated alias. Each win draws another random boss and raises the CPU level up to 10. A loss ends the run. The CPU targets 1,000, 820, 670, 550, 450, 365, 295, 225, 160 and 100 ms from the 1,000 HP threshold to impact. The CPU panel shows the target for the current level. The CPU can anticipate incoming projectiles when its sampled time is below 400 ms, usually from level 6. A player can change the timing by damaging the boss early.
 - For quick join, press A or L. A second player can claim the other side within five seconds to start King of the Hill. Otherwise the CPU takes the vacant side.
-- The replay timeline shows the winning cast, entry into the 1,000 HP zone and impact in round time. A second cast and a lead appear only for valid finishes less than 400 ms apart. Watch the replay loop from a fixed angle with a gentle zoom on impact. Select **Next Game** or press Space to continue to the next round or match results. Reduced motion shows a stationary camera instead.
+- The replay timeline shows the winning cast, entry into the 1,000 HP zone and impact in round time. A second cast and a lead appear only for valid finishes less than 400 ms apart. Watch the replay loop from a fixed angle with a gentle zoom on impact. In PvP, select **Next Game** between rounds or **Results** after a match win. Space performs the same action. Reduced motion shows a stationary camera instead.
 - Blue uses A. Red uses L. Tap either on-screen panel to cast Stormcall.
 - Stormcall deals 1,000 damage after 400 ms. Missiles deal 500 damage, bombs 700 and meteors 850. Cast again 3 seconds after the bolt lands (3.4 seconds between presses). The panel shows your remaining cooldown. Both players can keep attacking after an early hit. The first lethal impact wins, so anticipate incoming damage.
 - The inner ring shows the 400 ms cast time. The outer ring and countdown show the three-second cooldown starting at impact. The top bar tracks the winners in order with blue B and red R markers.
@@ -92,3 +92,7 @@ Run npm run test:booth with desktop Chrome installed for 100 accelerated Bo5 mat
 Nimbus Sovereign is a procedural Babylon.js model with nine halo markers, animated wings and detachable plates. The original sky arena backdrop in `public/sky.png` was generated with OpenAI image generation. Its architecture, cloud motifs and pennants use no official team logo.
 
 The heavy impacts use a Babylon.js volumetric shader, a moving point light, a shockwave and ballistic debris. Flight sprites and sampled audio are bundled locally. See [asset sources and licenses](public/fx/CREDITS.md). Heavy attacks have edge countdowns and advance sound cues. The red bomb and amber meteor rings close at impact. Machine gun, arrow and energy attacks arrive without advance warning.
+
+## License
+
+The original source code and documentation are under the [MIT License](LICENSE). The game’s media, third-party libraries, fonts and trademarks have separate terms. See the [distribution notices](public/licenses/README.md) and [audio and sprite credits](public/fx/CREDITS.md).

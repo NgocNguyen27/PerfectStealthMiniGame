@@ -1,0 +1,125 @@
+1
+00:00:00,000 --> 00:00:04,000
+Blue won by a tenth of a second.
+
+2
+00:00:04,000 --> 00:00:08,000
+Can you spot the winning move?
+
+3
+00:00:08,000 --> 00:00:13,000
+This is Perfect Steal, a last-hit duel for
+two fans at a Cloud9 booth.
+
+4
+00:00:13,000 --> 00:00:18,000
+One keyboard. Blue takes A. Red takes L.
+
+5
+00:00:18,000 --> 00:00:24,000
+Choose King of the Hill, pick Express, and
+enter two names.
+
+6
+00:00:24,000 --> 00:00:29,000
+Meet Nimbus. Both players have the same
+spell.
+
+7
+00:00:29,000 --> 00:00:35,000
+It hits for a thousand damage, but it
+takes four tenths of a second to land.
+
+8
+00:00:35,000 --> 00:00:40,000
+Watch the clouds. While Nimbus is hidden,
+every shot misses.
+
+9
+00:00:40,000 --> 00:00:45,000
+Watch the incoming attacks. Which one
+will put the boss in range?
+
+10
+00:00:47,000 --> 00:00:52,000
+Rewind. The gold line marks the start of
+the steal zone.
+
+11
+00:00:52,000 --> 00:00:57,000
+A and L show when each player pressed. The
+lightning bolt marks the winning impact.
+
+12
+00:00:57,000 --> 00:01:02,000
+Blue was a hundred and three milliseconds
+faster than Red.
+
+13
+00:01:02,000 --> 00:01:08,000
+Blue hit 412 milliseconds after the zone
+opened. That’s the steal timing.
+
+14
+00:01:08,000 --> 00:01:14,000
+Press before the next projectile lands and
+you can get that number close to zero.
+
+15
+00:01:14,000 --> 00:01:20,000
+Too early? Your rival has three seconds
+while your spell recharges.
+
+16
+00:01:20,000 --> 00:01:25,000
+Select Results. Linh keeps the blue seat.
+
+17
+00:01:25,000 --> 00:01:30,000
+Kai takes red. One new name and the next
+match is ready.
+
+18
+00:01:30,000 --> 00:01:36,000
+On the second monitor, the crowd can
+follow the score and the local top ten.
+
+19
+00:01:36,000 --> 00:01:41,000
+Both windows run on the same booth
+computer.
+
+20
+00:01:41,000 --> 00:01:46,000
+Hosting the build locally keeps the game
+running without venue Wi-Fi.
+
+21
+00:01:46,000 --> 00:01:52,000
+In Solo, your computer opponent gets
+faster with each win.
+
+22
+00:01:52,000 --> 00:01:58,000
+Between matches, the operator can check
+station activity and export the scores.
+
+23
+00:01:58,000 --> 00:02:04,000
+The game uses the original attack times to
+reconstruct the finish.
+
+24
+00:02:04,000 --> 00:02:10,000
+That lets both fans see exactly why one
+spell landed first.
+
+25
+00:02:10,000 --> 00:02:16,000
+After twenty idle seconds, the booth demo
+invites the next pair to play.
+
+26
+00:02:16,000 --> 00:02:22,000
+Two keys. One last hit. Who keeps the
+seat?

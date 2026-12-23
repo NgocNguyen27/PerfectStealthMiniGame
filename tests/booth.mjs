@@ -183,7 +183,16 @@ try {
         throw Error("Wrong replay key");
       if (!document.querySelector("#finishTrack .impact"))
         throw Error("Missing timeline");
-      if (!timing) document.getElementById("nextGame").click();
+      const action = document.getElementById("nextGame");
+      const score = document.getElementById("winScore").textContent;
+      if (!score.startsWith("Solo")) {
+        const expected = score.startsWith("Match victory")
+          ? "Results"
+          : "Next Game　›";
+        if (action.textContent !== expected)
+          throw Error(score + " / " + action.textContent);
+      }
+      if (!timing) action.click();
       window.paint = false;
       return b.boss;
     };
@@ -281,6 +290,7 @@ try {
   assert.match(await p.locator("#red small").textContent(), /avg · 100 ms/i);
   const reaction = parseInt(await p.locator("#reactionMs").textContent(), 10);
   assert.ok(reaction >= 85 && reaction <= 115);
+  assert.equal(await p.textContent("#nextGame"), "Results");
   await p.click("#nextGame");
   await p.getByText("New run", { exact: true }).click();
   assert.match(await p.locator("#round").innerText(), /level 1 .*0 streak/i);
@@ -377,6 +387,18 @@ try {
   assert.equal(await p.locator("#series .current").textContent(), "1");
   await tick(3000);
   assert.match(await p.locator("#round").textContent(), /Sudden death 2/);
+  await p.keyboard.press("Escape");
+  // A series can end before the last scheduled boss.
+  await p.click("#duel");
+  await p.click('[data-best="3"]');
+  await p.getByText("Start match", { exact: true }).click();
+  await p.evaluate(() => window.playTestRound("A", false, 12));
+  assert.match(await p.textContent("#nextGame"), /Next Game/);
+  await p.click("#nextGame");
+  await p.evaluate(() => window.playTestRound("A", false, 12));
+  assert.equal(await p.textContent("#nextGame"), "Results");
+  await p.click("#nextGame");
+  assert.ok(await p.getByText("Rematch", { exact: true }).isVisible());
   await p.keyboard.press("Escape");
   await p.click("#hill");
   await p.click('[data-best="5"]');
