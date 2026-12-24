@@ -3,6 +3,7 @@
 .idea
 .test-artifacts
 node_modules
+private
 dist
 *.log
 .env*

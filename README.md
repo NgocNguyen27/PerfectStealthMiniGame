@@ -4,6 +4,8 @@ Two fans, two keys, one last hit. Perfect Steal is a browser mini game for event
 
 A boss loses health to a storm of incoming attacks. Each player has one attack, **Stormcall**. Whoever lands the last hit steals the win.
 
+**[Play it in your browser](https://perfect-steal-906626861006.us-central1.run.app)** · no account, nothing to install
+
 ![The menu with the special event boss, Nimbus Sovereign](docs/gallery/menu.jpg)
 
 | Steal the last hit                                            | See who was faster                                                        |
