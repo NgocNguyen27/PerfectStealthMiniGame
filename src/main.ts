@@ -874,27 +874,8 @@ function prepare() {
   damageTime = -500;
   beginCountdown();
   paintHealth(battle, -1, 0);
-  const intro = el("matchIntro");
-  intro.hidden = mode === "solo";
-  if (!intro.hidden) {
-    intro.replaceChildren();
-    for (const side of [0, 1]) {
-      const player = document.createElement("div");
-      const name = document.createElement("strong");
-      const role = document.createElement("small");
-      name.textContent = players[side];
-      role.textContent =
-        keys[side] +
-        " · " +
-        (crown?.side === side
-          ? "Champion · " + crown.wins + (crown.wins === 1 ? " win" : " wins")
-          : crown
-            ? "Challenger"
-            : names[side]);
-      player.append(role, name);
-      intro.append(player);
-    }
-  }
+  if (mode === "solo") el("matchIntro").hidden = true;
+  else introduce();
   el("call").textContent = "";
   if (mode !== "solo") series.show(best, scores, tie);
   else
@@ -1257,6 +1238,27 @@ function nextDrawText(seconds: number) {
     "s"
   );
 }
+function introduce() {
+  const intro = el("matchIntro");
+  intro.hidden = false;
+  intro.replaceChildren();
+  for (const side of [0, 1]) {
+    const player = document.createElement("div");
+    const name = document.createElement("strong");
+    const role = document.createElement("small");
+    name.textContent = players[side];
+    role.textContent =
+      keys[side] +
+      " · " +
+      (crown?.side === side
+        ? "Champion · " + crown.wins + (crown.wins === 1 ? " win" : " wins")
+        : crown
+          ? "Challenger"
+          : names[side]);
+    player.append(role, name);
+    intro.append(player);
+  }
+}
 function clearReplay() {
   el("brief").hidden = true;
   root.classList.remove("stealing");
@@ -1531,6 +1533,53 @@ function unattended(current: number) {
 export { spritesReady };
 export const audioReady = bank.ready;
 export const arenaReady = arena.ready;
+// Chrome compiles its drawing code on first use. Without this step, a new
+// browser stops for about 0.4 s on its first winning Stormcall.
+async function warmScreens() {
+  const sample = new Battle(
+    0,
+    Array.from({ length: 12 }, (_, i) => ({ kind: "bomb", at: 100 * i })),
+    battle.boss,
+  );
+  sample.advance(1200);
+  sample.fire(0, 1300);
+  sample.fire(1, 1390);
+  sample.advance(2000);
+  if (sample.result?.winner === undefined) return;
+  timeline.show(sample);
+  introduce();
+  el("brief").hidden = false;
+  // Without the winner's color and text, their gradients and glyphs are skipped.
+  root.style.setProperty("--rival", "#ff8496");
+  root.style.setProperty("--winner", "#55dfff");
+  const tag = el("gradeTag");
+  tag.dataset.grade = "Perfect Steal";
+  const texts = [
+    tag.querySelector("strong")!,
+    el("finishMedal").querySelector("span")!,
+    el("finishMedal").querySelector("strong")!,
+    ...["winScore", "winner", "margin", "reactionMs", "grade", "shotName"].map(
+      el,
+    ),
+  ];
+  for (const node of texts) node.textContent = "Perfect Steal 25 ms";
+  el("margin").classList.add("close-finish");
+  root.classList.add("cinema", "perfect", "rewinding");
+  // Chrome paints on other threads, so hold the screen instead of a few frames.
+  const { at } = sample.result;
+  // A hidden tab slows its timers, and shows no strike to protect.
+  for (let after = 0; after < 400 && !document.hidden; after += 40) {
+    arena.render(sample, at, (at + after) / 1000, null, after);
+    bar.paint(sample, at, false);
+    bar.react(sample, at + after, sample.max, false);
+    await new Promise((done) => setTimeout(done, 40));
+  }
+  for (const node of texts) node.textContent = "";
+  el("margin").classList.remove("close-finish");
+  delete tag.dataset.grade;
+  root.style.removeProperty("--rival");
+  root.style.removeProperty("--winner");
+}
 export async function warmEffects() {
   // Include the real match compositor layers in the existing GPU warm-up.
   // The boot scrim is nearly opaque so Chrome cannot cull the layers under it.
@@ -1545,7 +1594,9 @@ export async function warmEffects() {
       for (const skill of skills)
         skill.render(time, sample.remaining(0, time), false, "");
     });
+    await warmScreens();
   } finally {
+    clearReplay();
     bar.react(battle, -1, bar.paint(battle, -1, false), true);
     skills.forEach((skill) => skill.reset());
     countdown();
@@ -1767,9 +1818,10 @@ arena.run(() => {
     else {
       el("matchIntro").hidden = true;
       phase = "play";
-      publish();
       since += readyDuration;
       t -= readyDuration;
+      // Publish after the shift, or the second screen runs 3 s ahead.
+      publish();
 
       el("brief").hidden = true;
       if (tie)

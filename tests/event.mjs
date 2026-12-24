@@ -137,6 +137,26 @@ try {
   await p.waitForFunction(
     () => document.querySelector("#countdown").textContent === "GO!",
   );
+  // Before anybody casts, both screens must show the first hit together.
+  const firstHit = (page) =>
+    page.evaluate(
+      () =>
+        new Promise((done) => {
+          const timer = setInterval(() => {
+            const [hp, max] = document
+              .querySelector("#hp")
+              .textContent.split(" / ");
+            if (hp === max) return;
+            clearInterval(timer);
+            done(Date.now());
+          }, 10);
+        }),
+    );
+  const [gameHit, boardHit] = await Promise.all([firstHit(p), firstHit(board)]);
+  assert.ok(
+    Math.abs(gameHit - boardHit) < 500,
+    `The second screen is ${gameHit - boardHit} ms ahead`,
+  );
   await p.keyboard.press("a");
   await board.waitForFunction(
     () => {
