@@ -85,9 +85,66 @@ test("close finishes require two viable casts less than 400 ms apart", () => {
     for (const gap of [0, 400, 401, undefined])
       assert.equal(finish(gap, side).leadMs, undefined);
   }
-  assert.equal(finish(0.2).reason, "<1 ms ahead");
-  assert.equal(finish(0.9).leadMs, 0);
-  assert.equal(finish(123, 0, [{ at: 550, kind: "meteor" }]).leadMs, undefined);
+  // Gaps below the resolution of a keyboard count as a tie.
+  for (const gap of [0.2, 7.9]) {
+    assert.equal(finish(gap).reason, "Simultaneous hit");
+    assert.equal(finish(gap).winner, undefined);
+  }
+  assert.equal(finish(8).leadMs, 8);
+  // The rival would have missed the dodge, so the first hit still wins.
+  const dodge = new Battle(0, []);
+  dodge.hp = 800;
+  dodge.skills.push({ skill: "cloud", at: 503 });
+  dodge.fire(0, 100);
+  dodge.fire(1, 105);
+  dodge.advance(1000);
+  assert.equal(dodge.result.winner, 0);
+  // The arena spares a zone that just opened, so a rival 123 ms behind counts.
+  assert.equal(finish(123, 0, [{ at: 550, kind: "meteor" }]).leadMs, 123);
+  const old = new Battle(0, [
+    { at: 1000, kind: "plasma" },
+    { at: 3050, kind: "meteor" },
+  ]);
+  old.hp = 850;
+  old.fire(0, 2600);
+  old.fire(1, 2723);
+  old.advance(4000);
+  assert.equal(old.result.winner, 0);
+  assert.equal(old.result.leadMs, undefined);
+});
+
+test("the arena leaves time to answer a new steal zone", () => {
+  const run = (events, shots = []) => {
+    const b = new Battle(0, events);
+    b.hp = 1200;
+    for (const [side, at] of shots) b.fire(side, at);
+    b.advance(17000);
+    return b;
+  };
+  const opens = { at: 5000, kind: "rocket" };
+  const soon = run([opens, { at: 5899, kind: "bomb" }]);
+  assert.equal(soon.hp, 1);
+  assert.equal(soon.result, undefined);
+  const late = run([opens, { at: 5900, kind: "bomb" }]);
+  assert.equal(late.result.reason, "Fleet took the kill");
+  // Both casts are recharging until 7600, so the grace starts there.
+  const cast = [
+    [0, 4600],
+    [1, 4590],
+  ];
+  const b = new Battle(0, [{ at: 8000, kind: "bomb" }]);
+  b.hp = 2600;
+  for (const [side, at] of cast) b.fire(side, at);
+  b.advance(9000);
+  assert.equal(b.hp, 1);
+  // A replay knows every shot in advance and must reach the same result.
+  b.fire(0, 9000);
+  b.advance(12000);
+  const c = new Battle(0, b.events);
+  c.hp = 2600;
+  c.advance(12000);
+  assert.deepEqual(c.damage, b.damage);
+  assert.deepEqual(c.result, b.result);
 });
 
 test("simultaneous hits, misses and sudden death", () => {

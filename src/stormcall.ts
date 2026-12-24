@@ -38,10 +38,14 @@ export function stormcall(parent: HTMLElement) {
     if (!active.length && !showTags && clear) return;
     const w = parent.clientWidth,
       height = parent.clientHeight;
-    if (w !== overlay.width || height !== overlay.height) {
-      overlay.width = w;
-      overlay.height = height;
+    const density = Math.max(1, Math.min(devicePixelRatio, 2, 1920 / w));
+    const pw = Math.round(w * density),
+      ph = Math.round(height * density);
+    if (pw !== overlay.width || ph !== overlay.height) {
+      overlay.width = pw;
+      overlay.height = ph;
     }
+    ctx.setTransform(density, 0, 0, density, 0, 0);
     ctx.clearRect(0, 0, w, height);
     clear = !active.length && !showTags;
     const scale = height / (2 * h);

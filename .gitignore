@@ -4,3 +4,6 @@ dist/
 .test-artifacts/
 .env
 .env.*
+
+# Local notes and submission drafts
+private/

@@ -10,32 +10,34 @@ import {
 import { stealGrade } from "./timing";
 import { practice } from "./practice";
 import { cycle, replayFrame, impact, type ReplayFrame } from "./replay";
-import { scoreCard, exportBoard } from "./download";
+import { escapeText, standings } from "./standings";
+import type { LiveState } from "./display";
+import { exportBoard } from "./download";
 import { spritesReady } from "./barrage";
-import { bosses, eventBoss, keys, lineup, powers, cooldown } from "./battle";
+import { bosses, eventBoss, keys, lineup, cooldown, tieWindow } from "./battle";
 import { Cpu, soloBattle, soloLevel, stepCpu } from "./cpu";
 import {
   Venue,
   dayKey,
   rank,
   uid,
-  pilot,
   reign,
   type Mode,
   type Board,
   type Crown,
 } from "./venue";
-import { feedback } from "./fracture";
+import { healthBar, setText } from "./healthbar";
+import { lossReason } from "./coach";
+import { nameAllowed, suggestName, tidyName } from "./names";
+import { showCard } from "./card";
 import { SoundBank } from "./audio";
-import "@fontsource/barlow-condensed/latin-900-italic.css";
-import "@fontsource/barlow-condensed/latin-900.css";
-import "@fontsource/barlow/latin-700.css";
-import "@fontsource/barlow/latin-800.css";
+import "./fonts";
 
 import { Battle, names, weapons, strikeDamage, type Side } from "./battle";
 import { createArena } from "./arena";
 const el = (id: string) => document.getElementById(id)!;
 
+const root = document.querySelector("main")!;
 const seats = [el("blue"), el("red")];
 const skills = seats.map(skillPanel);
 const series = seriesBar(el("round"));
@@ -55,14 +57,7 @@ function measureMatch() {
   saveStats(stats);
 }
 const readyDuration = 3000;
-const health = el("health");
-const track = health.parentElement!;
-const ghost = document.createElement("div");
-ghost.id = "ghost";
-health.before(ghost);
-const flashLayer = document.createElement("div");
-flashLayer.id = "damage-flash";
-health.after(flashLayer);
+const bar = healthBar(root);
 const arena = createArena(el("arena") as HTMLCanvasElement);
 const quality = el("quality") as HTMLSelectElement;
 quality.onchange = () => {
@@ -79,7 +74,6 @@ type Phase =
   | "play"
   | "result"
   | "end";
-const root = document.querySelector("main")!;
 const panel = el("panel");
 const venue = new Venue();
 const query = new URLSearchParams(location.search);
@@ -112,7 +106,7 @@ motion.onclick = () => {
 
 let level = 1,
   soloWins = 0,
-  best = 3,
+  best = 0,
   mode: Mode = "solo",
   human: Side = 0;
 let phase: Phase = "idle",
@@ -131,11 +125,13 @@ let since = 0,
   muted = false,
   deadline = 0,
   lastFrame = 0;
-let idleCount = 0,
+let namesSince = 0,
+  idleCount = 0,
   preview = 0,
   fastest = [Infinity, Infinity];
+const noHighlight = "Waiting for the first steal";
 let cpu = new Cpu(level),
-  lastHighlight = "Waiting for the first steal",
+  lastHighlight = noHighlight,
   menuTime = 0;
 const bank = new SoundBank();
 const musicVolume = el("musicVolume") as HTMLInputElement;
@@ -198,9 +194,6 @@ function countdown(value = "") {
   numeral.textContent = value;
   host.append(numeral);
 }
-function setText(node: Element, value: string) {
-  if (node.textContent !== value) node.textContent = value;
-}
 function show(message: string, tip: string) {
   setText(el("message"), message);
   setText(el("tip"), tip);
@@ -209,6 +202,8 @@ root.addEventListener("pointerdown", () => {
   if (phase === "idle" || phase === "practice") menuTime = now();
 });
 el("menu").addEventListener("pointerdown", unlock, { once: true });
+const lessonButtons = ["retryLesson", "soloLesson"];
+let lessonSide: Side | undefined;
 let lesson: ReturnType<typeof practice> | undefined;
 function close() {
   lesson = undefined;
@@ -224,6 +219,7 @@ function dialog(
   actions: Action[],
 ) {
   menuTime = now();
+  namesSince = menuTime;
   panel.hidden = false;
   panel.innerHTML =
     '<article><div class="eyeline">' +
@@ -268,10 +264,33 @@ function choose(id: number) {
   el("bossTip").textContent = bosses[preview].tip;
   menuTime = now();
 }
+const cardDialog = el("cardDialog") as HTMLDialogElement;
+let leaveUntil = 0;
+// One stray key must not end a match or a champion's reign.
+function leave() {
+  const live = phase === "ready" || phase === "play" || phase === "result";
+  const streak = mode !== "solo" || soloWins > 0;
+  if ((crown || (live && streak)) && now() > leaveUntil) {
+    leaveUntil = now() + 3000;
+    setText(
+      el("leaveNotice"),
+      crown
+        ? "Press again to end " + crown.alias + "’s reign"
+        : "Press again to leave this match",
+    );
+    el("leaveNotice").hidden = false;
+    return;
+  }
+  home();
+}
 function home() {
+  leaveUntil = 0;
+  cardDialog.close();
+  el("idleNotice").hidden = true;
+  el("leaveNotice").hidden = true;
   root.classList.remove("training");
   delete el("center").dataset.cue;
-  el("retryLesson").hidden = el("soloLesson").hidden = true;
+  lessonButtons.forEach((id) => (el(id).hidden = true));
   countdown();
   clearReplay();
   close();
@@ -291,42 +310,12 @@ function home() {
   refreshRecord();
   publish();
 }
-function escapeText(text: string) {
-  const span = document.createElement("span");
-  span.textContent = text;
-  return span.innerHTML;
-}
-function standings(board: Board = "hill") {
-  const rows = rank(venue.rows, board);
-  const body = Array.from({ length: 10 }, (_, i) => {
-    const r = rows[i];
-    return (
-      '<tr class="' +
-      (r ? "filled" : "vacant") +
-      '"><td>' +
-      String(i + 1).padStart(2, "0") +
-      "</td><td>" +
-      (board === "hill" && r && r.value >= 9 ? "♛ " : "") +
-      escapeText(r?.alias ?? "—") +
-      "</td><td>" +
-      (r?.value ?? "—") +
-      "</td><td>" +
-      (r?.fastestMs === undefined ? "—" : r.fastestMs + " ms") +
-      "</td></tr>"
-    );
-  }).join("");
-  return (
-    '<table class="standings" aria-label="Top ten win streaks"><thead><tr><th>Rank</th><th>Player</th><th>Streak</th><th title="Best steal timing during the streak">Fastest</th></tr></thead><tbody>' +
-    body +
-    "</tbody></table>"
-  );
-}
 function leaderboard() {
   dialog(
     session(),
     "Top 10",
     '<div id="boards"><button>King of the Hill</button><button>Solo vs AI</button></div>' +
-      standings(),
+      standings(venue.rows),
     [["Back", close]],
   );
   const buttons = el("boards").querySelectorAll("button");
@@ -337,6 +326,7 @@ function leaderboard() {
         b.setAttribute("aria-pressed", String(b === button)),
       );
       panel.querySelector("table")!.outerHTML = standings(
+        venue.rows,
         i === 0 ? "hill" : "solo",
       );
     };
@@ -363,6 +353,8 @@ function moderator() {
       </div>
       <section><div><b>Back up scores</b><small>Download both boards as one file.</small></div>
       <button class="primary" id="exportScores">Export JSON</button></section>
+      <section><div><b>Remove a name</b><small>Delete one entry from the public boards.</small></div>
+      <button id="manageNames">Manage names</button></section>
       <section class="dangerZone"><div><b>Clear local scores</b><small>Both boards and station stats on this device.</small></div>
       <button id="resetScores">Reset records</button></section>
       <button id="exitModerator">Lock &amp; close</button>
@@ -371,6 +363,7 @@ function moderator() {
   );
   el("exitModerator").onclick = close;
   el("exitModerator").focus();
+  el("manageNames").onclick = manageNames;
   el("exportScores").onclick = () => exportBoard(venue.rows);
   el("resetScores").onclick = () => {
     dialog(
@@ -395,6 +388,43 @@ function moderator() {
     panel.querySelector("article")!.classList.add("confirmReset");
     panel.querySelector("button")!.focus();
   };
+}
+function manageNames() {
+  dialog(
+    "Moderator settings",
+    "Remove a name",
+    '<ul id="entries"></ul><p class="fine" id="noEntries">No saved names.</p>',
+    [["Back", moderator]],
+  );
+  panel.querySelector("article")!.classList.add("manageNames");
+  const list = el("entries");
+  const rows = [...venue.rows].sort((a, b) => b.at - a.at);
+  el("noEntries").hidden = rows.length > 0;
+  for (const row of rows) {
+    const item = document.createElement("li");
+    const name = document.createElement("b");
+    name.textContent = row.alias;
+    const info = document.createElement("small");
+    info.textContent =
+      (row.board === "solo-streak" ? "Solo" : "Hill") +
+      " · " +
+      row.value +
+      (row.value === 1 ? " win" : " wins");
+    const button = document.createElement("button");
+    button.textContent = "Remove";
+    button.setAttribute("aria-label", "Remove " + row.alias);
+    button.onclick = () => {
+      // The last highlight can quote the same player on the spectator screen.
+      if (lastHighlight.startsWith(row.alias + " ·"))
+        lastHighlight = noHighlight;
+      venue.remove(row.id);
+      refreshRecord();
+      publish();
+      manageNames();
+    };
+    item.append(name, info, button);
+    list.append(item);
+  }
 }
 const settings = el("settings") as HTMLDialogElement;
 let settingsSince = 0;
@@ -427,6 +457,7 @@ el("settingsOpen").onclick = () => {
   const playing = phase !== "idle" || !!lesson;
   el("boothSwitch").hidden = el("moderator").hidden = playing;
   settingsSince = settingsActivity = now();
+  el("demoNotice").hidden = true;
   settings.showModal();
 };
 settings.onclose = () => {
@@ -434,6 +465,7 @@ settings.onclose = () => {
   menuTime = now();
   lesson?.shift(menuTime - settingsSince);
   if (phase === "result" && replay) since += menuTime - settingsSince;
+  settingsSince = 0;
   if (paused && document.hasFocus()) resume();
 };
 el("settingsClose").onclick = () => settings.close();
@@ -476,47 +508,56 @@ el("watch").onclick = () => demo(preview);
 function rules() {
   lesson = undefined;
   dialog(
-    `Stormcall · ${strikeDamage} damage`,
+    `One attack each`,
     "How to play",
-    `<ol>
-<li>Press <b>A</b> for Blue or <b>L</b> for Red. You can also tap your player panel.</li>
-<li>Stormcall has a <b>0.4 second cast time</b>, then a <b>3 second cooldown</b>. Aim for ${strikeDamage} HP or less, including white armor.</li>
-<li>Watch the boss warning. Nimbus dodges all damage while hidden in Cloud Shield. Time your hit for its return. Fire Pulse clears incoming projectiles. Wait out portals and immunity. A tie triggers sudden death with a 400 damage pulse.</li>
-<li>In King of the Hill, the winner keeps their seat. A new challenger takes the other key.</li></ol>
-<p class="fine">Solo is BO1 against a random boss. Win to raise the CPU level up to 10. Solo and King of the Hill have separate streak boards.</p>`,
+    `<div class="howto">
+<figure><svg viewBox="0 0 120 70" aria-hidden="true"><path d="M66 6 40 40h16l-8 24 32-34H62l12-24z" class="bolt"/></svg>
+<figcaption><b>Cast Stormcall</b>${strikeDamage} damage. 3 s cooldown.</figcaption></figure>
+<figure><svg viewBox="0 0 120 70" aria-hidden="true"><circle cx="42" cy="36" r="24" class="ring"/><path d="M42 12a24 24 0 0 1 21 13" class="arc"/><path d="M42 36V20M42 36l11-6" class="hand"/><text x="90" y="40" text-anchor="middle">0.4 s</text></svg>
+<figcaption><b>Time it</b>It lands 0.4 s after you press.</figcaption></figure>
+<figure><svg viewBox="0 0 120 70" aria-hidden="true"><rect x="8" y="10" width="104" height="12" class="bar"/><rect x="8" y="10" width="18" height="12" class="zone"/><path d="M34 66 17 26M86 66 42 26" class="race"/><circle cx="34" cy="60" r="8" class="blue"/><circle cx="86" cy="60" r="8" class="red"/><text x="34" y="64" text-anchor="middle">A</text><text x="86" y="64" text-anchor="middle">L</text></svg>
+<figcaption><b>Take the last hit</b>At ${strikeDamage} HP or less, the first Stormcall to land wins the round.</figcaption></figure></div>
+<p class="fine">Shields, portals and clouds make Stormcall miss. White armor adds HP. A tie goes to sudden death. Touch players can tap their panel.</p>`,
     [
-      ["Practice", startPractice],
+      ["Practice", () => startPractice()],
       ["Got it", close],
     ],
   );
 }
-function startPractice() {
+function startPractice(side?: Side) {
   close();
   unlock();
   bank.reset();
   series.clear();
   root.classList.remove("home");
   root.classList.add("training");
+  root.classList.remove("rewinding");
   phase = "practice";
-  lesson = practice(booth ? eventBoss : 0);
+  lessonSide = side;
+  lesson = practice(booth ? eventBoss : 0, side);
   battle = lesson.battle;
   menuTime = since = now();
   seats.forEach((seat, i) => {
     skills[i].reset();
     seat.querySelector("strong")!.textContent = names[i];
-    seat.querySelector("small")!.textContent = "Choose a side";
-    (seat as HTMLButtonElement).disabled = false;
+    seat.querySelector("small")!.textContent =
+      side === undefined
+        ? "Choose a side"
+        : i === side
+          ? "Your side"
+          : "Training";
+    (seat as HTMLButtonElement).disabled = side !== undefined && i !== side;
   });
-  el("round").textContent = "Practice  /  No score";
-  el("retryLesson").hidden = true;
-  el("soloLesson").hidden = true;
+  el("round").textContent =
+    "Practice " + (side === undefined ? 1 : 2) + " of 2  /  No score";
+  lessonButtons.forEach((id) => (el(id).hidden = true));
   el("center").dataset.cue = "action";
   show(
     "Press A or L to cast",
-    `Or tap a side. Lightning deals ${strikeDamage} damage after 0.4 s.`,
+    `Or tap a side. Stormcall deals ${strikeDamage} damage after 0.4 s.`,
   );
 }
-el("retryLesson").onclick = startPractice;
+el("retryLesson").onclick = () => startPractice(lessonSide);
 el("soloLesson").onclick = () => {
   home();
   el("solo").click();
@@ -525,7 +566,7 @@ el("rulesLesson").onclick = () => {
   home();
   rules();
 };
-el("guide").onclick = startPractice;
+el("guide").onclick = () => startPractice();
 el("readRules").onclick = rules;
 el("scores").onclick = leaderboard;
 el("prev").onclick = () => choose(preview - 1);
@@ -607,7 +648,7 @@ function restore() {
       quality.value = v.quality;
       arena.setQuality(Number(v.quality));
     }
-    if (v.best === 5 || v.best === 1) best = v.best;
+    if ([1, 3, 5].includes(v.best)) best = v.best;
 
     lowMotion = v.lowMotion ?? reduced.matches;
     motion.setAttribute("aria-checked", String(lowMotion));
@@ -625,6 +666,8 @@ function restore() {
   } catch {}
   updateMix();
   setBooth(query.has("booth") ? query.get("booth") === "1" : booth);
+  // A booth queue moves fastest with single rounds.
+  best ||= booth ? 1 : 3;
   el("sound").setAttribute("aria-checked", String(!muted));
 }
 function join(i: Side) {
@@ -645,7 +688,7 @@ function join(i: Side) {
   );
 }
 function hillLobby(
-  heading = "Enter player names",
+  heading = "Who’s playing?",
   summary = "",
   extra: Action[] = [],
 ) {
@@ -660,21 +703,23 @@ function hillLobby(
         (crown?.side === i ? " · Champion" : crown ? " · Challenger" : "") +
         '<input id="name' +
         i +
-        '" maxlength="16" autocomplete="off" placeholder="Player name" required></label>',
+        '" maxlength="16" autocomplete="off" placeholder="Player name"></label>',
     )
     .join("");
+  const hints: string[] = [];
   function submit() {
-    const entries = inputs.map((input) =>
-      input.value.normalize("NFC").trim().replace(/\s+/g, " "),
+    // An empty field takes its suggested name, so a queue never has to type.
+    const entries = inputs.map((input, i) => tidyName(input.value) || hints[i]);
+    const banned = entries.findIndex(
+      (name, i) => crown?.side !== i && !nameAllowed(name),
     );
-    const invalid = entries.findIndex((name) => !name);
     const duplicate = entries[0].toLowerCase() === entries[1].toLowerCase();
-    if (invalid >= 0 || duplicate) {
+    if (banned >= 0 || duplicate) {
       el("nameError").textContent =
-        invalid >= 0
-          ? "Enter a name for each player."
+        banned >= 0
+          ? "Choose a different name for the public board."
           : "Choose two different names.";
-      inputs[invalid >= 0 ? invalid : crown?.side === 1 ? 0 : 1].focus();
+      inputs[banned >= 0 ? banned : crown?.side === 1 ? 0 : 1].focus();
       return;
     }
     start("hill", 0, entries);
@@ -699,6 +744,10 @@ function hillLobby(
     inputs[crown.side].value = crown.alias;
     inputs[crown.side].disabled = true;
   }
+  inputs.forEach((input, i) => {
+    hints[i] = suggestName([...hints, crown?.alias ?? ""]);
+    if (!input.disabled) input.placeholder = hints[i];
+  });
   inputs.forEach(
     (input, i) =>
       (input.onkeydown = (e) => {
@@ -716,6 +765,7 @@ function start(m: Mode, side: Side = 0, entries?: string[]) {
     return;
   }
 
+  el("idleNotice").hidden = el("leaveNotice").hidden = true;
   clearReplay();
   close();
   unlock();
@@ -738,14 +788,12 @@ function start(m: Mode, side: Side = 0, entries?: string[]) {
         ? "Level " + level + " CPU"
         : crown?.side === i
           ? crown.alias
-          : pilot(),
+          : suggestName(),
     );
   if (mode === "solo" && /^level (?:[1-9]|10) cpu$/i.test(players[human]))
     players[human] += " ★";
   if (players[0] === players[1])
-    players[crown?.side === 1 ? 0 : 1] =
-      "Pilot " +
-      String((Number(players[0].slice(-3)) + 1) % 1000).padStart(3, "0");
+    players[crown?.side === 1 ? 0 : 1] = suggestName(players);
   series.clear();
   scores = [0, 0];
   points = [0, 0];
@@ -755,18 +803,24 @@ function start(m: Mode, side: Side = 0, entries?: string[]) {
 }
 el("solo").onclick = () => {
   phase = "names";
-  const alias = pilot();
-  const play = () =>
-    start("solo", 0, [
-      (el("soloName") as HTMLInputElement).value.trim() || alias,
-      "Level 1 CPU",
-    ]);
+  const alias = suggestName();
+  const play = () => {
+    const input = el("soloName") as HTMLInputElement;
+    const name = tidyName(input.value) || alias;
+    if (!nameAllowed(name)) {
+      el("nameError").textContent =
+        "Choose a different name for the public board.";
+      input.focus();
+      return;
+    }
+    start("solo", 0, [name, "Level 1 CPU"]);
+  };
   dialog(
     "Solo vs AI · BO1",
     "Start a streak",
     '<p>Random boss each game. Beat the CPU to level up. Keep winning at level 10.</p><div class="playerNames soloName"><label>Display name<input id="soloName" maxlength="16" autocomplete="off" placeholder="' +
       alias +
-      '"></label></div>',
+      '"></label></div><div id="nameError" role="alert"></div>',
     [
       ["Start run", play],
       ["Back", home],
@@ -783,58 +837,15 @@ el("solo").onclick = () => {
 };
 el("duel").onclick = customDuel;
 el("hill").onclick = () => start("hill");
-function paintHealth(view: Battle, sim: number, t: number) {
+function paintHealth(view: Battle, sim: number, t: number, rewinding = false) {
   if (root.dataset.boss !== String(view.boss))
     root.dataset.boss = String(view.boss);
   setText(el("bossName"), bosses[view.boss].name);
-  const total = Math.max(view.max, view.effective);
-  health.style.width = (view.hp / total) * 100 + "%";
-  if (el("armor").hidden !== !view.armor) el("armor").hidden = !view.armor;
-  el("armor").style.left = (view.hp / total) * 100 + "%";
-  el("armor").style.width = (view.armor / total) * 100 + "%";
-  el("zone").style.width = (100 * weapons.player[0]) / total + "%";
-  const left = view.blocked(sim);
-  const skill = view.skills.find(
-    (p) =>
-      (!view.result || p.at <= view.result.at) &&
-      sim >= p.at - 850 &&
-      sim < p.at + powers[p.skill].duration,
+  const total = bar.paint(
+    view,
+    sim,
+    phase === "play" || (phase === "practice" && !rewinding),
   );
-  const hint = el("hint");
-  const inRange = view.effective <= weapons.player[0] && !left && !view.result;
-  track.classList.toggle("lethal", inRange);
-  hint.classList.toggle("block", !!skill);
-  if (hint.dataset.skill !== (skill?.skill ?? ""))
-    hint.dataset.skill = skill?.skill ?? "";
-  const hintText = skill
-    ? sim < skill.at
-      ? powers[skill.skill].label +
-        " in " +
-        (Math.ceil((skill.at - sim) / 100) / 10).toFixed(1) +
-        "s"
-      : left
-        ? (skill.skill === "cloud"
-            ? "Dodging · Returns in "
-            : view.boss === 3
-              ? "Returns in "
-              : "Invulnerable · ") +
-          (Math.ceil(left / 100) / 10).toFixed(1) +
-          "s"
-        : skill.skill === "heal"
-          ? "Renewal +" + view.healed
-          : powers[skill.skill].label
-    : inRange && (phase === "play" || phase === "practice")
-      ? "STEAL NOW · " + view.effective + " HP"
-      : view.armor
-        ? "ICE ARMOR · " + view.armor
-        : `▼  ${strikeDamage} HP STEAL ZONE`;
-  setText(hint, hintText);
-  const hpText =
-    view.hp.toLocaleString("en-US") +
-    (view.armor ? " + " + view.armor : "") +
-    " / " +
-    view.max.toLocaleString("en-US");
-  setText(el("hp"), hpText);
   const damageText = phase === "play" && t - damageTime < 240 ? lastDamage : "";
   setText(el("damage"), damageText);
   return total;
@@ -860,7 +871,7 @@ function prepare() {
   beginCountdown();
   paintHealth(battle, -1, 0);
   const intro = el("matchIntro");
-  intro.hidden = mode === "solo" || !!tie || round !== 0;
+  intro.hidden = mode === "solo";
   if (!intro.hidden) {
     intro.replaceChildren();
     for (const side of [0, 1]) {
@@ -902,16 +913,20 @@ function prepare() {
 
     (seat as HTMLButtonElement).disabled = cpuSide(i);
   });
-  show(
+  // Explain the button while nobody can press it yet.
+  el("brief").hidden = false;
+  el("brief").dataset.only = mode === "solo" ? String(human) : "";
+  setText(
+    el("briefTitle"),
     tie
       ? "Sudden death"
-      : mode === "solo"
-        ? "Avg timing · " + cpu.target + " ms"
-        : scores.includes(target() - 1)
-          ? "Match point"
-          : "Get ready",
-    tie ? "Pulse deals 400. Time your cast." : bosses[battle.boss].tip,
+      : target() > 1 && scores.includes(target() - 1)
+        ? "Match point"
+        : mode === "solo"
+          ? "Beat the CPU to the last hit"
+          : "Land the last hit",
   );
+  show("Get ready", "");
   publish();
 }
 function record(w: Side) {
@@ -1001,14 +1016,14 @@ function finish() {
   const card: Action = [
     "Save card",
     () =>
-      scoreCard(
-        title[mode] + " · Bo" + formatSize(),
+      showCard({
+        title: title[mode] + " · Bo" + formatSize(),
         heading,
         detail,
-        w < 0 ? "Draw" : lastHighlight,
+        highlight: w < 0 ? "Draw" : lastHighlight,
         day,
         booth,
-      ),
+      }),
   ];
   if (mode === "hill") {
     if (w < 0) crown = undefined;
@@ -1057,6 +1072,7 @@ function update(t: number) {
   const previousDamage = battle.damage.length;
   if (mode === "solo" && stepCpu(cpu, battle, opponent(), t)) {
     bank.play("magic.ogg", 0.44, human ? 1.1 : 1.3, human ? -0.4 : 0.4, 0.4);
+    publish();
   }
   battle.advance(t);
   bank.tick(battle, t);
@@ -1144,13 +1160,16 @@ function update(t: number) {
       " – " +
       scores[1] +
       " Red";
-    el("nextGame").textContent = matchOver ? "Results" : "Next Game　›";
+    el("nextLabel").textContent = matchOver ? "Results" : "Next Game　›";
     if (mode === "solo") {
       const won = r.winner === human;
+      el("winner").textContent = won
+        ? "You stole " + bosses[battle.boss].name
+        : "You lost the steal to level " + level;
       el("winScore").textContent =
         "Solo · Level " + level + " / " + soloWins + " win streak";
       el("winScore").textContent += won ? " · Level cleared" : " · Run over";
-      el("nextGame").textContent = won
+      el("nextLabel").textContent = won
         ? level === 10
           ? "Keep going"
           : "Level " + (level + 1) + "　›"
@@ -1168,7 +1187,7 @@ function update(t: number) {
     const lead =
       r.leadMs === undefined
         ? ""
-        : names[r.winner] + " faster by " + (r.leadMs || "<1") + "ms";
+        : names[r.winner] + " faster by " + r.leadMs + "ms";
     el("finishMedal").querySelector("span")!.textContent =
       lead || label(r.winner) + "  /  " + r.reactionMs + " ms";
     el("finishMedal").querySelector("strong")!.textContent = stopped
@@ -1181,7 +1200,16 @@ function update(t: number) {
     // Award once, outside the replay loop.
     if (grade === "Perfect Steal" || grade === "Incredible")
       bank.announce(grade);
-    el("margin").textContent = players[r.winner] + "  ·  " + (lead || r.reason);
+    const loser = (1 - r.winner) as Side;
+    const lesson = lossReason(battle, loser);
+    el("margin").textContent =
+      players[r.winner] +
+      "  ·  " +
+      (lead || r.reason) +
+      // A close finish already states the gap. The CPU needs no coaching.
+      (cpuSide(loser) || lead
+        ? ""
+        : "  ·  " + (mode === "solo" ? "You" : names[loser]) + " " + lesson);
     el("margin").classList.toggle("close-finish", !!lead);
 
     show(label(r.winner) + " steals!", r.reason);
@@ -1198,7 +1226,7 @@ function update(t: number) {
         : "No winner";
     el("drawReason").textContent =
       r.reason === "Simultaneous hit"
-        ? "Both strikes landed together"
+        ? `Both Stormcalls landed within ${tieWindow} ms`
         : r.reason === "Time expired"
           ? "Time ran out"
           : "Neither player got the last hit";
@@ -1219,6 +1247,8 @@ function nextDrawText(seconds: number) {
   );
 }
 function clearReplay() {
+  el("brief").hidden = true;
+  root.classList.remove("stealing");
   el("matchIntro").hidden = true;
   root.classList.remove(
     "cinema",
@@ -1230,6 +1260,8 @@ function clearReplay() {
   el("drawBanner").hidden = true;
   replay = undefined;
 }
+// Continue without a press, once the replay has shown the winning Stormcall twice.
+const autoNext = 11000;
 function nextGame() {
   if (phase !== "result" || !replay || paused) return;
   bank.resetVoices();
@@ -1283,6 +1315,7 @@ function fire(i: Side, stamp: number) {
   if (phase !== "play") return;
   if (battle.fire(i, time)) {
     bank.play("magic.ogg", 0.44, i ? 1.3 : 1.1, i ? 0.4 : -0.4, 0.4);
+    publish();
   } else if (battle.remaining(i, time) > 0 && skills[i].reject(time)) {
     bank.play("alert.ogg", 0.22, 0.63, i ? 0.5 : -0.5, 0.19, 0, 1800);
   }
@@ -1298,6 +1331,7 @@ function pause() {
   resuming = 0;
   el("call").style.pointerEvents = "auto";
   el("call").textContent = "Paused · Tap to resume";
+  publish();
 }
 function resume() {
   if (!paused || resuming) return;
@@ -1312,11 +1346,12 @@ function resume() {
     el("call").style.pointerEvents = "none";
     el("call").textContent = "";
     beginCountdown();
+    publish();
     return;
   }
   resuming = now() + 2000;
 }
-el("restart").onclick = home;
+el("restart").onclick = leave;
 el("sound").onclick = () => {
   muted = !muted;
   if (muted) el("soundPrompt").hidden = true;
@@ -1344,6 +1379,7 @@ el("call").onclick = resume;
 window.addEventListener("keydown", (e) => {
   if (
     settings.open ||
+    cardDialog.open ||
     !loaded ||
     e.repeat ||
     e.altKey ||
@@ -1353,7 +1389,7 @@ window.addEventListener("keydown", (e) => {
     return;
   if (e.code === "Escape") {
     if (phase === "idle" && !panel.hidden) close();
-    else home();
+    else leave();
     return;
   }
   if (phase === "names" || e.isComposing) return;
@@ -1386,23 +1422,31 @@ try {
   };
 } catch {}
 function publish() {
+  const showing = ["ready", "play", "result", "demo"].includes(phase);
   channel?.postMessage({
     booth,
     best: formatSize(),
     players,
     scores,
     phase,
-    boss: bosses[battle.boss].name,
     crown,
     top: leaders(),
     lastHighlight,
-  });
+    // The other window replays the same events on its own clock.
+    live: showing && {
+      tie,
+      boss: battle.boss,
+      events: battle.events,
+      elapsed: (paused || now()) - since,
+      paused: !!paused,
+    },
+  } satisfies LiveState);
 }
 let switchAt = 0,
   demoMode: Board = "hill";
 function demoBoard() {
   el("demoMode").textContent = (booth ? "Cloud9 · " : "") + title[demoMode];
-  el("demoTable").innerHTML = standings(demoMode);
+  el("demoTable").innerHTML = standings(venue.rows, demoMode);
 }
 function demo(boss: number) {
   clearReplay();
@@ -1439,7 +1483,7 @@ function demo(boss: number) {
   const gap = Math.floor(22 + Math.random() * 65);
   battle.fire(0, first + (blueFirst ? 0 : gap));
   battle.fire(1, first + (blueFirst ? gap : 0));
-  show("Time your strike", `${strikeDamage} damage · 0.4 s cast time`);
+  show("Time your Stormcall", `${strikeDamage} damage · 0.4 s cast time`);
   publish();
 }
 restore();
@@ -1449,17 +1493,32 @@ export const storageReady = venue.open().then(() => {
 });
 home();
 let loaded = false;
+let activity = 0;
+for (const event of ["pointerdown", "keydown"])
+  window.addEventListener(event, () => (activity = now()), { capture: true });
+// Return an abandoned booth to attract mode. A champion waits longer.
+// An idle menu shows a countdown ring before the demo starts.
+const demoWarning = 5000;
+function unattended(current: number) {
+  if (!booth || phase !== "names") return false;
+  const limit = crown ? 120000 : 60000;
+  const from = Math.max(activity, namesSince);
+  const left = Math.ceil((limit - current + from) / 1000);
+  const notice = el("idleNotice");
+  notice.hidden = left > 10;
+  if (left <= 10)
+    setText(
+      notice,
+      "Returning to menu in " + Math.max(0, left) + "s · Press any key to stay",
+    );
+  if (left > 0) return false;
+  notice.hidden = true;
+  home();
+  return true;
+}
 export { spritesReady };
 export const audioReady = bank.ready;
 export const arenaReady = arena.ready;
-function showDamage(view: Battle, time: number, total: number) {
-  const response = feedback(view, time);
-  ghost.style.width = (response.ghost / total) * 100 + "%";
-  flashLayer.style.opacity = String(response.flash * 0.79);
-  track.style.transform = lowMotion
-    ? "none"
-    : "translate(" + response.shake * 3 + "px," + response.shake * -2 + "px)";
-}
 export async function warmEffects() {
   // Include the real match compositor layers in the existing GPU warm-up.
   // The boot scrim is nearly opaque so Chrome cannot cull the layers under it.
@@ -1469,14 +1528,13 @@ export async function warmEffects() {
   try {
     await arena.warmEffects(battle, (sample, time) => {
       // Exercise first-hit flash, damage trail and casting glow before input opens.
-      health.style.width = (sample.hp / sample.max) * 100 + "%";
-      showDamage(sample, time, sample.max);
+      bar.paint(sample, time, true);
+      bar.react(sample, time, sample.max, false);
       for (const skill of skills)
         skill.render(time, sample.remaining(0, time), false, "");
     });
   } finally {
-    health.style.width = "100%";
-    showDamage(battle, -1, battle.max);
+    bar.react(battle, -1, bar.paint(battle, -1, false), true);
     skills.forEach((skill) => skill.reset());
     countdown();
     root.classList.add("home");
@@ -1555,19 +1613,26 @@ arena.run(() => {
     countdown();
     since += current - paused;
     paused = resuming = 0;
+    publish();
     el("call").style.pointerEvents = "none";
     el("call").textContent = "";
   }
+  if (current > leaveUntil && !el("leaveNotice").hidden)
+    el("leaveNotice").hidden = true;
   if (phase === "join" || phase === "end") waiting();
+  if (unattended(current)) return;
 
-  if (
-    loaded &&
-    phase === "idle" &&
-    (panel.hidden || booth) &&
-    current - menuTime >= (booth && panel.hidden ? 20000 : 30000)
-  ) {
+  const demoLeft =
+    phase === "idle" && (panel.hidden || booth)
+      ? Math.max(menuTime, activity) + (panel.hidden ? 15000 : 30000) - current
+      : Infinity;
+  el("demoNotice").hidden = demoLeft > demoWarning || demoLeft <= 0;
+  if (demoLeft <= 0) {
     close();
     demo(preview);
+  } else if (demoLeft <= demoWarning) {
+    setText(el("demoCount"), String(Math.ceil(demoLeft / 1000)));
+    el("demoRing").style.setProperty("--left", String(demoLeft / demoWarning));
   }
   if (phase === "idle" || phase === "join" || phase === "names") {
     arena.render(battle, -1, current / 1000, null, 0);
@@ -1578,30 +1643,48 @@ arena.run(() => {
     sim = -1,
     replayAfter = 0;
   let camera: ReplayFrame | null = null;
+  let rewinding = false;
   if (phase === "practice" && lesson) {
     if (current - menuTime > 30000) return home();
-    const step = lesson.draw(current);
+    let step = lesson.draw(current, lowMotion);
+    if (step.next !== undefined) {
+      const idleSince = menuTime;
+      startPractice(step.next);
+      menuTime = idleSince;
+      step = lesson.draw(current, lowMotion);
+    }
+    rewinding = !!step.rewind;
+    root.classList.toggle("rewinding", rewinding);
+    if (step.rewind) {
+      setText(el("shotName"), "◀◀  Rewind");
+      view = step.rewind;
+    }
     sim = step.sim;
     replayAfter = step.after;
-    if (sim >= 0) bank.tick(battle, sim);
+    if (sim >= 0 && !rewinding) bank.tick(battle, sim);
     if (step.title && el("message").textContent !== step.title) {
       el("center").dataset.cue = step.cue;
       show(step.title, step.tip);
-      if (battle.result) {
+      // Only the last lesson ends in a choice. The others continue alone.
+      if (step.cue === "done" && lessonSide !== undefined)
         el("retryLesson").hidden = el("soloLesson").hidden = false;
-      }
     }
     skills.forEach((skill, i) => {
       if ((seats[i] as HTMLButtonElement).disabled) {
         setText(seats[i].querySelector("em")!, "Spectating");
         return;
       }
-      const remaining = battle.remaining(i, sim);
-      const caption = battle.result
-        ? "Secured"
-        : sim >= 0 && !remaining && battle.hp > weapons.player[0]
-          ? "Wait for bomb"
-          : undefined;
+      const remaining = rewinding ? 0 : battle.remaining(i, sim);
+      const caption = rewinding
+        ? undefined
+        : battle.result?.winner !== undefined
+          ? "Secured"
+          : lessonSide === undefined &&
+              sim >= 0 &&
+              !remaining &&
+              battle.hp > weapons.player[0]
+            ? "Wait for bomb"
+            : undefined;
       skill.render(sim, remaining, false, "", caption);
     });
   }
@@ -1614,10 +1697,10 @@ arena.run(() => {
     }
     battle.advance(t);
     if (!battle.result)
-      seats.forEach((seat, i) => {
+      skills.forEach((skill, i) => {
         const shot = battle.shots[i];
         if (shot && t >= shot.at - weapons.player[1])
-          skills[i].render(t, battle.remaining(i, t), false, "");
+          skill.render(t, battle.remaining(i, t), false, "");
       });
     const result = battle.result;
     sim = result?.at ?? t;
@@ -1675,10 +1758,10 @@ arena.run(() => {
       since += readyDuration;
       t -= readyDuration;
 
-      show(
-        tie ? "Watch the pulse" : "Cast Stormcall",
-        `${strikeDamage} damage   ·   0.4 s cast time   ·   3 s cooldown`,
-      );
+      el("brief").hidden = true;
+      if (tie)
+        show("Watch the pulse", "Land Stormcall as the pulse hits for 400.");
+      else show("", "");
     }
   }
   if (phase === "play") {
@@ -1694,6 +1777,19 @@ arena.run(() => {
     countdown();
 
     if (replay && r.winner !== undefined) {
+      // The close event can arrive a frame late, so wait for its time shift.
+      if (!settingsSince) {
+        el("nextGame").style.setProperty(
+          "--progress",
+          String(Math.min(1, t / autoNext)),
+        );
+        if (t >= autoNext) {
+          nextGame();
+          // Do not start a round that cannot receive any keys.
+          if (!document.hasFocus()) pause();
+          return;
+        }
+      }
       const frame = replayFrame(t);
       timeline.seek(lowMotion ? 0 : frame.offset);
       const { offset, reverse, lap } = frame;
@@ -1747,7 +1843,7 @@ arena.run(() => {
       }
     }
   }
-  const total = paintHealth(view, sim, t);
+  const total = paintHealth(view, sim, t, rewinding);
   if (phase === "end") {
     sim = view.result?.at ?? -1;
     camera = null;
@@ -1762,7 +1858,7 @@ arena.run(() => {
             ? replayAfter
             : t
           : 0;
-  showDamage(view, sim + after, total);
+  bar.react(view, sim + after, total, lowMotion);
   arena.render(
     view,
     sim,

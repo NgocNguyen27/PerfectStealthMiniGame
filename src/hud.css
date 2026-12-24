@@ -212,10 +212,27 @@
   outline: 0.18em solid #ffdc76;
   box-shadow: 0 0 1em #ffac33a6;
 }
-.track.lethal + .hint:not(.block) {
-  background: #ffdf87;
-  color: #1a150c;
+/* The one moment that decides a round has to win every glance. */
+.track.lethal + #hint {
+  padding: 0.08em 0.55em 0.12em;
+  background: #ffdf66;
+  color: #1a1204;
+  border: 0;
+  font: italic 900 2.9em/1.1 "Barlow Condensed";
+  letter-spacing: 0.03em;
   text-shadow: none;
+  box-shadow:
+    0 0 0 0.09em #1a1204,
+    0 0 0.9em #ffc93f;
+}
+.stealing :is(.seat, #red)[data-skill="ready"] {
+  border-color: #ffdf66;
+  box-shadow:
+    0 0 1.6em #ffc93faa,
+    inset 0 0 1.6em #ffc93f44;
+}
+.stealing #message {
+  color: #ffdf66;
 }
 #grade {
   display: block;
@@ -300,6 +317,9 @@
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
+  main:not(.reduced) .track.lethal + #hint {
+    animation: stealNow 0.42s ease-out both;
+  }
   main:not(.reduced) .step.current {
     animation: glint 1.25s ease-in-out infinite alternate;
   }
@@ -318,6 +338,15 @@
   main:not(.reduced).cinema #victory,
   main:not(.reduced) #drawBanner {
     animation: reveal 0.32s ease-out;
+  }
+}
+@keyframes stealNow {
+  0% {
+    transform: scale(1.7);
+    background: #fff;
+  }
+  55% {
+    transform: scale(0.94);
   }
 }
 @keyframes glint {
@@ -429,8 +458,8 @@
   width: min(6em, 94vw);
   height: 1.34em;
   font:
-    bold 1em/1 Georgia,
-    serif;
+    italic 900 1.12em/1 "Barlow Condensed",
+    sans-serif;
   text-shadow:
     0 0.04em #935723,
     0 0 0.25em #ffa60088;

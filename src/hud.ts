@@ -76,7 +76,7 @@ export function skillPanel(seat: HTMLElement, index: number) {
           ? (feedback || "Cooldown") + " · " + seconds + "s"
           : bot
             ? "Watching"
-            : "Press " + key + " to cast";
+            : "Ready";
     if (status.textContent !== (caption ?? text))
       status.textContent = caption ?? text;
     const count = state === "cooldown" ? seconds : "";

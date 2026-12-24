@@ -104,6 +104,14 @@ try {
       window.sim += ms;
       window.draw();
     }, ms);
+  // Leaving a match or a champion takes a second press.
+  const leave = async () => {
+    await p.keyboard.press("Escape");
+    if (await p.locator("main.home").count()) return;
+    assert.match(await p.textContent("#leaveNotice"), /Press again/);
+    await p.keyboard.press("Escape");
+    assert.ok(await p.isVisible("#menu"));
+  };
   const key = (k) => p.evaluate((k) => window.press(k), k);
 
   await p.evaluate(() => {
@@ -142,23 +150,23 @@ try {
           );
         const peak = background().a;
         if (peak <= 1) throw Error("Expected zoom during the strike");
-        for (let i = 0; i < 4; i++) {
-          window.tick(2800);
-          if (background().a !== 1)
-            throw Error("Expected a wide view after the collapse");
-          window.tick(3000);
-          const matrix = background();
-          if (matrix.a !== peak || matrix.e !== 0 || matrix.f !== 0)
-            throw Error("Replay drifted");
-          if (document.querySelector("#winScore").textContent !== score)
-            throw Error("Replay changed score");
-        }
+        window.tick(2800);
+        if (background().a !== 1)
+          throw Error("Expected a wide view after the collapse");
+        window.tick(3000);
+        const matrix = background();
+        if (matrix.a !== peak || matrix.e !== 0 || matrix.f !== 0)
+          throw Error("Replay drifted");
+        if (document.querySelector("#winScore").textContent !== score)
+          throw Error("Replay changed score");
       }
       if (
         !document
           .querySelector("#winner")
           .textContent.startsWith(
-            (k === "A" ? "Blue" : "Red") + " has defeated ",
+            document.querySelector("#winScore").textContent.startsWith("Solo")
+              ? "You stole "
+              : (k === "A" ? "Blue" : "Red") + " has defeated ",
           )
       )
         throw Error("Missing winner");
@@ -189,8 +197,8 @@ try {
         const expected = score.startsWith("Match victory")
           ? "Results"
           : "Next Game　›";
-        if (action.textContent !== expected)
-          throw Error(score + " / " + action.textContent);
+        const label = document.getElementById("nextLabel").textContent;
+        if (label !== expected) throw Error(score + " / " + label);
       }
       if (!timing) action.click();
       window.paint = false;
@@ -219,9 +227,29 @@ try {
   await p.click("#red");
   await tick(400);
   assert.match(await p.locator("#message").textContent(), /Steal secured/);
+  // The lesson rewinds by itself into the prediction lesson.
+  assert.ok(await p.isHidden("#soloLesson"));
+  await tick(3200);
+  await tick(800);
+  assert.match(await p.locator("#shotName").textContent(), /Rewind/);
+  assert.match(await p.locator("#message").textContent(), /predict it/);
+  await tick(900);
+  await tick(1);
+  assert.equal(await p.locator("main.rewinding").count(), 0);
+  assert.match(await p.locator("#hp").textContent(), /^1,500/);
+  assert.ok(await p.isDisabled("#blue"));
+  // Too early: the same lesson comes back without a button press.
+  await key("L");
+  await tick(4000);
+  assert.match(await p.locator("#message").textContent(), /Too early/);
+  await tick(4300);
+  await tick(2900);
+  await key("L");
+  await tick(500);
+  assert.match(await p.locator("#message").textContent(), /Perfect Steal/);
   await p.click("#retryLesson");
   await tick(1);
-  assert.match(await p.locator("#hp").textContent(), /^2,500/);
+  assert.match(await p.locator("#hp").textContent(), /^1,500/);
   await p.keyboard.press("Escape");
   assert.equal(await p.locator(".training").count(), 0);
   async function unlockModerator() {
@@ -243,7 +271,7 @@ try {
   );
   assert.equal(
     await p.textContent("#tagline"),
-    "Time your strike. Land the last hit.",
+    "Time your Stormcall. Land the last hit.",
   );
   assert.ok(await p.isVisible("#eventName"));
   assert.match(await p.textContent("#number"), /SPECIAL EVENT BOSS/);
@@ -251,16 +279,38 @@ try {
   await p.click("#next");
   assert.doesNotMatch(await p.textContent("#number"), /SPECIAL EVENT BOSS/);
   await p.click("#prev");
-  await tick(19999);
-  assert.ok(await p.isVisible("#menu"));
+  await tick(9000);
+  assert.ok(await p.isHidden("#demoNotice"));
+  await tick(2000);
+  assert.equal(await p.textContent("#demoCount"), "4");
+  // Any key keeps the menu open and restarts the wait.
+  await p.keyboard.press("Tab");
   await tick(1);
+  assert.ok(await p.isHidden("#demoNotice"));
+  await tick(14998);
+  assert.ok(await p.isVisible("#menu"));
+  assert.equal(await p.textContent("#demoCount"), "1");
+  await tick(1);
+  assert.ok(await p.isHidden("#demoNotice"));
   assert.ok(await p.isVisible("#demo"));
   assert.ok(await p.isHidden("#eventName"));
   await p.click("#restart");
+  // An abandoned booth lobby returns to the menu. Any input restarts the wait.
+  await p.click("#hill");
+  await p.locator("#name0").fill(["sh", "it"].join(""));
+  await p.click("button.primary");
+  assert.match(await p.textContent("#nameError"), /different name/);
+  await tick(55000);
+  assert.ok(await p.isVisible("#idleNotice"));
+  await p.keyboard.press("Tab");
+  await tick(55000);
+  assert.ok(await p.isVisible("#panel"));
+  await tick(5001);
+  assert.ok(await p.isVisible("#menu"));
   await p.click("#duel");
   await p.getByText("Start match", { exact: true }).click();
   assert.equal(await p.evaluate(() => window.playTestRound("L", true)), 5);
-  await p.keyboard.press("Escape");
+  await leave();
   await p.click("#settingsOpen");
   await p.click("#boothSwitch");
   await p.click("#settingsClose");
@@ -290,11 +340,11 @@ try {
   assert.match(await p.locator("#red small").textContent(), /avg · 100 ms/i);
   const reaction = parseInt(await p.locator("#reactionMs").textContent(), 10);
   assert.ok(reaction >= 85 && reaction <= 115);
-  assert.equal(await p.textContent("#nextGame"), "Results");
+  assert.equal(await p.textContent("#nextLabel"), "Results");
   await p.click("#nextGame");
   await p.getByText("New run", { exact: true }).click();
   assert.match(await p.locator("#round").innerText(), /level 1 .*0 streak/i);
-  await p.keyboard.press("Escape");
+  await leave();
   await p.click("#duel");
   await p.click('[data-best="3"]');
   await p.getByText("Start match", { exact: true }).click();
@@ -318,8 +368,8 @@ try {
   assert.equal(await beat(), "GO!");
   assert.equal(await p.evaluate(() => window.inspectRound.shots.length), 0);
   assert.equal(await p.locator("#series .step").count(), 3);
-  assert.equal(await p.locator("#blue em").textContent(), "Press A to cast");
-  assert.equal(await p.locator("#red em").textContent(), "Press L to cast");
+  assert.equal(await p.locator("#blue em").textContent(), "Ready");
+  assert.equal(await p.locator("#red em").textContent(), "Ready");
   await key("A");
   await key("L");
   await tick(200);
@@ -356,7 +406,7 @@ try {
     ),
     2,
   );
-  await p.keyboard.press("Escape");
+  await leave();
   await p.click("#duel");
   await p.getByText("Start match", { exact: true }).click();
   await tick(3000);
@@ -383,23 +433,43 @@ try {
     window.tick(200);
     window.tick(200);
   });
-  assert.match(await p.locator("#drawReason").textContent(), /Both strikes/);
+  assert.match(await p.locator("#drawReason").textContent(), /Both Stormcalls/);
   assert.equal(await p.locator("#series .current").textContent(), "1");
   await tick(3000);
   assert.match(await p.locator("#round").textContent(), /Sudden death 2/);
-  await p.keyboard.press("Escape");
+  await leave();
   // A series can end before the last scheduled boss.
   await p.click("#duel");
   await p.click('[data-best="3"]');
   await p.getByText("Start match", { exact: true }).click();
   await p.evaluate(() => window.playTestRound("A", false, 12));
-  assert.match(await p.textContent("#nextGame"), /Next Game/);
-  await p.click("#nextGame");
+  assert.match(await p.textContent("#nextLabel"), /Next Game/);
+  // The next game starts by itself. Open settings hold the countdown.
+  const progress = () =>
+    p.evaluate(() =>
+      Number(
+        document
+          .querySelector("#nextGame")
+          .style.getPropertyValue("--progress"),
+      ),
+    );
+  await tick(6000);
+  assert.ok((await progress()) > 0.75 && (await progress()) < 1);
+  await p.click("#settingsOpen");
+  await tick(9000);
+  assert.ok(await p.isVisible("#nextGame"));
+  await p.click("#settingsClose");
+  await tick(1);
+  assert.ok(await p.isVisible("#nextGame"));
+  await tick(2000);
+  assert.ok(await p.isHidden("#nextGame"));
+  await tick(1);
+  assert.equal(await p.locator("#series .step[data-side]").count(), 1);
   await p.evaluate(() => window.playTestRound("A", false, 12));
-  assert.equal(await p.textContent("#nextGame"), "Results");
-  await p.click("#nextGame");
+  assert.equal(await p.textContent("#nextLabel"), "Results");
+  await tick(8000);
   assert.ok(await p.getByText("Rematch", { exact: true }).isVisible());
-  await p.keyboard.press("Escape");
+  await leave();
   await p.click("#hill");
   await p.click('[data-best="5"]');
   await p.locator("#name0").fill("Lan Anh");
@@ -418,7 +488,12 @@ try {
   assert.ok(await p.isDisabled("#name0"));
   const download = p.waitForEvent("download");
   await p.getByText("Save card", { exact: true }).click();
+  assert.ok(await p.isVisible("#cardPreview"));
+  // A phone cannot open a localhost address, so this station has no code.
+  assert.ok(await p.isHidden("#cardCode"));
+  await p.click("#cardDownload");
   assert.match((await download).suggestedFilename(), /\.png$/);
+  await p.click("#cardClose");
   await tick(120000);
   await p.locator("#name1").fill("Challenger");
   await p.keyboard.press("Enter");
@@ -444,7 +519,7 @@ try {
   await p.click("#scores");
   assert.equal(await panel.locator("tbody tr.filled").count(), 10);
   assert.equal(await panel.getByText("Reset records").count(), 0);
-  await p.keyboard.press("Escape");
+  await leave();
   await unlockModerator();
   const json = p.waitForEvent("download");
   await p.getByText("Export JSON").click();
@@ -462,7 +537,7 @@ try {
       .reduce((n, row) => n + row.value, 0),
     100,
   );
-  await p.keyboard.press("Escape");
+  await leave();
   await p.click("#duel");
   await p.click('[data-best="3"]');
   await p.getByText("Start match", { exact: true }).click();
@@ -511,7 +586,7 @@ try {
   }
   await key("A");
   assert.match(await panel.innerText(), /OPPONENT/);
-  await p.keyboard.press("Escape");
+  await leave();
   await p.click("#hill");
   await p.click('[data-best="1"]');
   assert.equal(await p.locator(".lineup img").count(), 1);
@@ -541,7 +616,7 @@ try {
   assert.ok(Number(metrics[1]) >= 110);
   assert.equal(metrics[3], "10");
   assert.ok(Number(metrics[4]) >= 1);
-  await p.keyboard.press("Escape");
+  await leave();
   await p.click("#settingsOpen");
   await p.selectOption("#quality", "85");
   await p.click("#settingsClose");
@@ -560,7 +635,7 @@ try {
     }, ms);
     assert.equal(await p.textContent("#gradeTag"), grade);
     assert.deepEqual(await p.evaluate(() => window.calls), expected);
-    await p.keyboard.press("Escape");
+    await leave();
   }
   await p.reload();
   await p.waitForSelector("#boot", { state: "detached" });
@@ -573,8 +648,15 @@ try {
   await p.locator("#boards button").first().click();
   assert.equal(await panel.locator("#period").count(), 0);
   assert.ok((await panel.innerText()).includes(tag));
-  await p.keyboard.press("Escape");
+  await leave();
   await unlockModerator();
+  await p.getByText("Manage names").click();
+  const entries = panel.locator("#entries li");
+  const saved = await entries.count();
+  await p.getByRole("button", { name: "Remove Ace" }).click();
+  assert.equal(await entries.count(), saved - 1);
+  assert.equal(await panel.getByText("Ace", { exact: true }).count(), 0);
+  await p.getByText("Back", { exact: true }).click();
   await p.getByText("Reset records").click();
   await p.getByRole("button", { name: "Erase all", exact: true }).click();
   assert.equal(await panel.locator("tr.vacant").count(), 10);

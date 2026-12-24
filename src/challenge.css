@@ -86,25 +86,32 @@
     0 1px 4px #001021,
     0 1px 9px #001021;
 }
+/* Player names slide in from their own sides for the countdown. */
 #matchIntro {
   position: absolute;
-  inset: 46% 5% auto;
-  z-index: 3;
+  inset: 41% 0 auto;
+  z-index: 6;
   display: flex;
   justify-content: space-between;
   pointer-events: none;
-  text-align: center;
 }
 #matchIntro div {
-  width: 29%;
-  background: linear-gradient(100deg, #051226fa, #062138dc);
+  --from: -100%;
+  width: 34%;
+  min-width: 0;
+  background: linear-gradient(90deg, #0a5c94f5, #062138f0);
   color: #77e5ff;
-  padding: 0.82em;
-  border-bottom: 0.19em solid;
-  transform: skewX(-5deg);
+  padding: 1.1em 3.4em 1.1em 2.2em;
+  border-bottom: 0.25em solid;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 2.4em) 100%, 0 100%);
 }
 #matchIntro div + div {
+  --from: 100%;
+  background: linear-gradient(270deg, #8f2138f5, #2b0d1cf0);
   color: #ff8c9b;
+  padding: 1.1em 2.2em 1.1em 3.4em;
+  text-align: right;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 2.4em 100%);
 }
 #matchIntro small {
   text-transform: uppercase;
@@ -114,10 +121,20 @@
 #matchIntro strong {
   display: block;
   color: white;
-  font: 900 2.1em "Barlow Condensed";
+  font: italic 900 3.2em/1.1 "Barlow Condensed";
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main:not(.reduced) #matchIntro div {
+    animation: enterSide 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+@keyframes enterSide {
+  from {
+    transform: translateX(var(--from));
+  }
 }
 .metrics {
   display: grid;
@@ -215,13 +232,16 @@
 @media (max-aspect-ratio: 1/1) {
   #matchIntro {
     top: 60%;
-    inset-inline: 4%;
   }
   #matchIntro div {
-    width: 48%;
+    width: 49%;
+    padding: 0.8em 2em 0.8em 1em;
+  }
+  #matchIntro div + div {
+    padding: 0.8em 1em 0.8em 2em;
   }
   #matchIntro strong {
-    font-size: 1.85em;
+    font-size: 2.1em;
   }
   #panel article:has(#matchPlan) {
     padding: 1.4em 0.82em;
@@ -276,6 +296,393 @@
 #settings .options button {
   padding-block: 0.59em;
 }
-#matchIntro {
+
+/* Countdown briefing */
+#brief {
+  position: absolute;
   z-index: 6;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(40em, 46vw);
+  padding: 0.9em 1.2em 1em;
+  text-align: center;
+  color: #e6f4ff;
+  background: linear-gradient(110deg, #082945f5, #031323fa 72%);
+  border: 1px solid #ffda74;
+  pointer-events: none;
+}
+#brief strong {
+  display: block;
+  color: #ffda74;
+  font: italic 900 2.1em/1 "Barlow Condensed";
+  text-transform: uppercase;
+}
+#brief ul {
+  display: flex;
+  justify-content: center;
+  margin: 0.7em 0 0;
+  padding: 0;
+  list-style: none;
+}
+#brief li {
+  flex: 1;
+  padding: 0 0.6em;
+}
+#brief li + li {
+  border-left: 1px solid #9ceaff40;
+}
+#brief li span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  height: 1.3em;
+  color: #fff;
+  font: 900 2.3em/1.3 "Barlow Condensed";
+}
+#brief svg {
+  width: 0.85em;
+  height: 0.85em;
+  color: #ffda74;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+#brief small {
+  display: block;
+  margin-top: 0.25em;
+  color: #a9d3e8;
+  font: 800 1.05em Barlow;
+}
+#brief kbd {
+  display: inline-grid;
+  width: 1.5em;
+  height: 1.5em;
+  font: 900 0.8em/1.5 "Barlow Condensed";
+  border-radius: 0.2em;
+}
+.blueKey {
+  --tone: #54deff;
+}
+.redKey {
+  --tone: #ff5366;
+}
+main:has(#brief:not([hidden])) #center {
+  visibility: hidden;
+}
+#leaveNotice,
+#idleNotice {
+  position: absolute;
+  z-index: 9;
+  top: 11%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.6em 1.2em;
+  color: #1a1204;
+  background: #ffdf66;
+  font: 800 1.35em Barlow;
+  box-shadow: 0 0.3em 1.4em #000a;
+  white-space: nowrap;
+}
+#idleNotice {
+  top: 4%;
+  color: #dff4ff;
+  background: #0a3a5a;
+}
+
+/* The ring empties as the demo approaches. */
+#demoNotice:not([hidden]) {
+  position: absolute;
+  z-index: 9;
+  top: 3.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.6em 1.4em 0.6em 0.7em;
+  color: #fff;
+  background: #06233af2;
+  border: 1px solid #ffda74;
+  box-shadow: 0 0.3em 1.4em #000a;
+  font: italic 900 1.6em/1.1 "Barlow Condensed";
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#demoNotice small {
+  display: block;
+  margin-top: 0.25em;
+  color: #bfe4f8;
+  font: 600 0.62em Barlow;
+  text-transform: none;
+}
+#demoRing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5em;
+  height: 2.5em;
+}
+#demoRing svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+#demoRing circle {
+  fill: none;
+  stroke: #ffffff30;
+  stroke-width: 4;
+}
+#demoRing circle + circle {
+  stroke: #ffda74;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: calc(1 - var(--left, 1));
+}
+#demoCount {
+  position: relative;
+  font-style: normal;
+}
+
+/* Rules in three pictures */
+.howto {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9em;
+  margin: 1.1em 0 0.6em;
+}
+#panel article:has(.howto) {
+  width: min(58em, 95vw);
+}
+.howto figure {
+  margin: 0;
+  padding: 0.9em;
+  background: #031422b8;
+  border: 1px solid #74cbfb4d;
+}
+.howto svg {
+  width: 100%;
+  max-height: 9em;
+  font: 900 11px "Barlow Condensed";
+  fill: #fff;
+}
+.howto figcaption {
+  color: #d3e6e7;
+  font: 700 1.12em/1.4 Barlow;
+}
+.howto figcaption b {
+  display: block;
+  margin: 0.35em 0 0.2em;
+  color: #ffda74;
+  font: italic 900 1.5em/1 "Barlow Condensed";
+  text-transform: uppercase;
+}
+.howto .bar {
+  fill: #0a1834;
+  stroke: #cda858;
+}
+.howto .hp {
+  fill: #ca3730;
+}
+.howto .loss,
+.howto .zone,
+.howto .bolt {
+  fill: #ffcf4d;
+}
+.howto .ring {
+  fill: #0a2238;
+  stroke: #48617a;
+  stroke-width: 3;
+}
+.howto .arc,
+.howto .hand {
+  fill: none;
+  stroke: #ffcf4d;
+  stroke-width: 3;
+}
+.howto .race {
+  fill: none;
+  stroke: #ffffff66;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+.howto .blue {
+  fill: #1187b5;
+}
+.howto .red {
+  fill: #c62a40;
+}
+
+/* Moderator: remove one name */
+#panel #entries {
+  height: 21em;
+  margin: 0.6em 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+#panel #entries li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.9em;
+  align-items: center;
+  margin: 0;
+  padding: 0.3em 0.4em;
+  border-bottom: 1px solid #8ed5ff33;
+}
+#panel #entries button {
+  margin: 0;
+  padding: 0.45em 0.8em;
+}
+
+/* Score card */
+#cardDialog {
+  max-width: 94vw;
+  max-height: 94dvh;
+  padding: 18px;
+  overflow: auto;
+  color: #fff2d1;
+  background: linear-gradient(145deg, #103346, #061523 70%);
+  border: 1px solid #77ccec;
+  font: 700 16px Barlow;
+  text-align: center;
+}
+#cardDialog[open] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  justify-content: center;
+}
+#cardDialog::backdrop {
+  background: #010b16cc;
+}
+#cardDialog canvas {
+  position: static;
+  height: auto;
+}
+#cardPreview {
+  width: min(660px, 88vw);
+}
+#cardQr {
+  width: 220px;
+  image-rendering: pixelated;
+}
+#cardDialog p {
+  margin: 0.4em 0 0.8em;
+}
+#cardDialog button,
+.cardPage button,
+.cardPage a {
+  padding: 0.8em 1.2em;
+  color: #fff;
+  background: #07304c;
+  border: 1px solid #8cedff;
+  font: 800 16px Barlow;
+  text-decoration: none;
+  text-transform: none;
+}
+main.cardPage {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font-size: 16px;
+}
+.cardPage:before,
+.cardPage:after {
+  display: none;
+}
+.cardPage canvas {
+  position: static;
+  width: min(900px, 100%);
+  height: auto;
+}
+
+/* Spectator screen */
+.spectator header {
+  display: none;
+}
+.spectator #demo {
+  justify-content: flex-start;
+}
+.spectator #demo .eyeline {
+  font-size: 1.5em;
+}
+.spectator #crown {
+  color: #ffdf87;
+  font: italic 900 2.1em/1.1 "Barlow Condensed";
+  letter-spacing: 0;
+  text-align: center;
+}
+.spectator #board {
+  width: 100%;
+}
+.spectator #last {
+  margin-top: auto;
+  color: #cfeaf7;
+  font: 700 1.3em/1.4 Barlow;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+}
+.spectator .seat:disabled {
+  opacity: 1;
+}
+.spectator .seat small {
+  color: #fff;
+  font: 900 1.7em "Barlow Condensed";
+  letter-spacing: 0.02em;
+}
+.spectator #message {
+  font-size: 2.9em;
+}
+.spectator.won #message {
+  color: var(--winner);
+}
+@media (max-aspect-ratio: 1/1) {
+  #brief {
+    bottom: 22%;
+    width: 94%;
+  }
+  .howto {
+    grid-template-columns: 1fr;
+    gap: 0.5em;
+  }
+  .howto figure {
+    display: grid;
+    grid-template-columns: 9em 1fr;
+    gap: 0.8em;
+    align-items: center;
+    padding: 0.6em;
+    text-align: left;
+  }
+  #leaveNotice,
+  #idleNotice {
+    white-space: normal;
+    width: 90%;
+    text-align: center;
+  }
+  #demoNotice:not([hidden]) {
+    top: 44%;
+  }
+}
+#brief[data-only="0"] .redKey,
+#brief[data-only="1"] .blueKey {
+  display: none;
+}
+
+/* The tutorial plays its first lesson backwards into the second. */
+.training.rewinding :is(#lessonNav, .danger) {
+  visibility: hidden;
+}
+.training.rewinding #recording {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
 }

@@ -71,7 +71,7 @@ void main(){
  // Keep the outer blast while clearing the target as the smoke cools.
  float clearCenter=smoothstep(.12,.52,t)*(1.-smoothstep(.25,1.13,d));
  float opacity=(1.-.74*clearCenter)*(1.-.50*smoothstep(.29,.84,t));
- gl_FragColor=vec4(sum.rgb/max(.0001,sum.a),sum.a*opacity);
+ gl_FragColor=vec4(sum.rgb/max(.0001,sum.a),sum.a*opacity*.82);
 }`;
 
 export function createImpacts(scene: Scene) {
@@ -209,7 +209,7 @@ export function createImpacts(scene: Scene) {
     const t = (ms + after - event.at) / 1000,
       age = t / (rocket ? 0.78 : meteor ? 1.07 : 1);
     const dir = event.direction ?? 1;
-    const size = rocket ? 4.25 : meteor ? 5.5 : 5.9;
+    const size = rocket ? 3.3 : meteor ? 4.3 : 4.5;
     const y = rocket ? 0.87 : -0.5;
     const x = rocket ? dir * 0.62 : 0;
     plume.setEnabled(age < 1.15);

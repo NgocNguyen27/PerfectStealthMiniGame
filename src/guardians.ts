@@ -511,7 +511,7 @@ export function guardians(shape: Shape, canvas: HTMLCanvasElement, rig: Node) {
     glass.alpha = frost ? 0.16 : dragon ? 0.24 : 0.46;
     veil.material = glass;
     const traces = voided
-      ? parts.slice(1).map((n, i) => {
+      ? parts.slice(1).map((_, i) => {
           const size = i === 0 ? 1.65 : 1.31 - (i - 1) * 0.031;
           const trace = shape(
             root,
@@ -581,7 +581,7 @@ export function guardians(shape: Shape, canvas: HTMLCanvasElement, rig: Node) {
         if (lava) root.rotation.x -= 0.18 * windup;
         root.position.y = 0.11 + 0.09 * Math.sin(clock * 2.4) - 1.62 * retreat;
         for (const [mat, color] of skins)
-          Color3.LerpToRef(color, red, flash * 0.82, mat.emissiveColor);
+          Color3.LerpToRef(color, red, flash * 0.34, mat.emissiveColor);
         parts.forEach((n, j) => {
           const pos = rest[j];
           n.position.copyFrom(pos);

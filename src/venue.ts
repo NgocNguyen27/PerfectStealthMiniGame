@@ -22,8 +22,6 @@ export const rank = (rows: Entry[], board: Board = "hill") =>
     .slice(0, 10);
 export const uid = () =>
   Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
-export const pilot = () =>
-  "Pilot " + String(Math.floor(Math.random() * 1000)).padStart(3, "0");
 export type Crown = {
   side: Side;
   alias: string;
@@ -100,15 +98,20 @@ export class Venue {
   }
   change(row?: Entry) {
     this.rows = row ? [...this.rows.filter((r) => r.id !== row.id), row] : [];
+    this.write((store) => (row ? store.put(row) : store.clear()));
+  }
+  remove(id: string) {
+    this.rows = this.rows.filter((r) => r.id !== id);
+    this.write((store) => store.delete(id));
+  }
+  private write(run: (store: IDBObjectStore) => void) {
     if (!this.db) return;
     try {
       const tx = this.db.transaction("scores", "readwrite");
       tx.onabort = () => {
         this.db = undefined;
       };
-      const store = tx.objectStore("scores");
-      if (row) store.put(row);
-      else store.clear();
+      run(tx.objectStore("scores"));
     } catch {
       this.db = undefined;
     }

@@ -35,7 +35,14 @@ export function createArena(canvas: HTMLCanvasElement) {
     scene,
   );
   cam.setTarget(V.Zero());
+  let quality = 100;
+  // Match high-density screens, but cap the pixel work of a 4K booth display.
   function resize() {
+    const density = Math.max(
+      1,
+      Math.min(devicePixelRatio, 2, 2560 / (canvas.clientWidth || 2560)),
+    );
+    engine.setHardwareScalingLevel(100 / quality / density);
     engine.resize();
   }
   resize();
@@ -471,8 +478,7 @@ export function createArena(canvas: HTMLCanvasElement) {
     light: Color3.FromHexString("#" + light),
     dust: mat("+" + dust),
   }));
-  let climate = -1,
-    quality = 100;
+  let climate = -1;
   const motes = Array.from({ length: 32 }, (_, i) => {
     const x = (i % 2 ? 1 : -1) * (3 + rand() * 6.6),
       y = rand() * 6 - 3;
@@ -662,7 +668,7 @@ export function createArena(canvas: HTMLCanvasElement) {
     setQuality(percent: number) {
       if (quality === percent) return;
       quality = percent;
-      engine.setHardwareScalingLevel(100 / quality);
+      resize();
     },
     render,
     run: (fn: () => void) => engine.runRenderLoop(fn),

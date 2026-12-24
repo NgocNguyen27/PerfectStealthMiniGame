@@ -594,7 +594,7 @@ main {
 }
 #panel article:has(.moderation) h2 {
   font-size: 1.9em;
-  margin: 0.38em 0 0.9em;
+  margin: 0.2em 0 0.5em;
 }
 .recordCounts {
   display: grid;
@@ -604,13 +604,13 @@ main {
 }
 .recordCounts div {
   background: #061827a6;
-  padding: 1em 0.25em;
+  padding: 0.45em 0.25em;
   color: #a2cbe0;
   border: 1px solid #79c6ec47;
 }
 .recordCounts strong {
   display: block;
-  font: italic 900 2.6em "Barlow Condensed";
+  font: italic 900 2.1em/1.1 "Barlow Condensed";
   color: #ffe4a0;
 }
 .moderation section {
@@ -619,7 +619,7 @@ main {
   justify-content: space-between;
   gap: 1em;
   text-align: left;
-  padding: 1em 0;
+  padding: 0.6em 0;
   border-top: 1px solid #8ed5ff44;
 }
 .moderation small {
@@ -636,7 +636,7 @@ main {
 }
 #panel .moderation section button {
   width: 10.2em;
-  padding: 1em 0.3em;
+  padding: 0.75em 0.3em;
 }
 #panel .moderation #resetScores,
 #panel .confirmReset button:last-child {
@@ -678,11 +678,11 @@ main.home[data-boss="5"] canvas {
 }
 #number .eventBoss {
   display: inline-block;
-  padding: .25em .65em;
+  padding: 0.25em 0.65em;
   border: 1px solid #f4cf7c;
   color: #ffe49b;
   background: #10243eee;
-  letter-spacing: .09em;
+  letter-spacing: 0.09em;
 }
 main[data-boss="5"] #number {
   color: #9ae9ff;

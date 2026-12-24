@@ -393,7 +393,7 @@ export function fracture(
       if (hit) hits.set(threshold, hit.at);
     }
     for (const [mat, original] of surfaces)
-      Color3.LerpToRef(original, tint, flash * 0.8, mat.emissiveColor);
+      Color3.LerpToRef(original, tint, flash * 0.34, mat.emissiveColor);
     for (const fall of falls) fall(hits, time);
     for (const c of chips) {
       const hit = hits.get(c.threshold);

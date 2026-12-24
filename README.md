@@ -1,98 +1,111 @@
 # Perfect Steal
 
-A local browser game about stealing the final hit from a rival. Choose solo against a CPU, a two-player duel or a winner-stays competition on one machine. Babylon.js renders the actors and effects. The browser runs combat and keeps the local scores.
+Two fans, two keys, one last hit. Perfect Steal is a browser mini game for event booths, built for Category 3 (Event Mini Game) of the Cloud9 × JetBrains hackathon.
 
-## Run in WebStorm
+A boss loses health to a storm of incoming attacks. Each player has one attack, **Stormcall**. Whoever lands the last hit steals the win.
 
-Use Node.js 22.18+ or 24 LTS. Open the project folder and run the following in the integrated terminal.
+![The menu with the special event boss, Nimbus Sovereign](docs/gallery/menu.jpg)
+
+| Steal the last hit                                            | See who was faster                                                        |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| ![The Steal Now prompt during a duel](docs/gallery/steal.jpg) | ![A slow-motion replay of the winning Stormcall](docs/gallery/replay.jpg) |
+
+## Run it
+
+You need Node.js 22.18+ or 24 LTS, and a desktop browser with WebGL 2.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. For subsequent sessions use the Run icon next to **dev** in package.json. On Windows, use npm.cmd if PowerShell blocks npm.ps1.
+Open the URL that Vite prints. In WebStorm, open the folder and use the Run icon next to **dev** in `package.json`. On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`.
 
-## Judge walkthrough
+## Try it in two minutes
 
-1. **Booth mode ON** is the default on first launch. Look for the CLOUD9 FAN EVENT label beside Settings and Nimbus Sovereign labeled SPECIAL EVENT BOSS. Change modes via Settings.
-2. Choose **Tutorial**. Press A (blue) or L (red) to hit the boss. Watch a single bomb take it down to 800 HP. Use the same key again to steal. Practice never affects rankings.
-3. Choose **Menu → King of the Hill**. Enter two names, play a series and challenge the winner. Watch the winning strike in slow motion. Try Save card at the end.
-4. Choose **Settings → Moderator settings** on the main menu. Use `0909` on the default demo build. Export JSON is safe to try. Reset records clears local scores after confirmation.
+1. Choose **Tutorial**. Press A, watch the bomb open the steal zone, and press A again. The fight then rewinds. This time, press A as the bomb timer reads 0.4 s.
+2. Choose **King of the Hill**. Enter two names or keep the suggested ones. Blue uses A and Red uses L. On a touch screen, tap your panel.
+3. Watch the replay and choose **Results**. The winner keeps the seat. **Save card** makes a score card.
+4. Open `/?display=1` in a second window of the same browser for the spectator screen. Click the game again before you play.
+5. From the menu, open **Settings → Moderator settings**. The demo PIN is `0909`.
 
-## Play
+## How a round works
 
-- **Tutorial** uses a 2,500 HP training boss and the live arena. Tap a player panel or press a key. Choose **How to play** from the menu for the written guide.
+- **Stormcall** deals 1,000 damage. It lands 0.4 s after you press and is ready again 3 s after it lands.
+- **Cast early** to speed up the round, then save the next cast for the last hit. Bombs, missiles and meteors show a warning on the side they come from.
+- The **steal zone** opens at 1,000 effective HP, which includes armor. The first Stormcall to land there wins.
+- The arena cannot take the last hit until a player with a ready cast has had 0.9 s to use it. After that, it can.
+- Stormcalls that land less than 8 ms apart are a tie, because keyboards are not more precise than that. Ties, timeouts and arena kills lead to sudden death.
+- **Steal timing** runs from the opening of the zone to your impact, so a predicted Stormcall can reach 0 ms. The grades are Perfect Steal (up to 25 ms), Incredible (75), Excellent (150), Great (300) and Secured.
 
-- Select King of the Hill or Custom Duel, then choose Express BO1, Best of 3 or Best of 5. Setup shows the boss order, controls and estimated active time. Estimates cover the middle 80% of 300 seeded matches per format and mode, assuming both players aim for the first steal window. They include countdowns and exclude replay and lobby waits. Reproduce with `node --experimental-strip-types tests/durations.mjs`. Space opens Custom Duel setup. The boss carousel previews the roster. PvP starts on Storm Titan in standard mode and Nimbus Sovereign in booth mode.
-- **Steal timing** measures the time from the latest drop to 1,000 effective HP or less (including armor) until the winning strike lands. A perfectly predicted strike can show 0 ms. The grades are Perfect Steal (0–25 ms), Incredible (26–75), Excellent (76–150), Great (151–300) and Secured (301+). Grades do not affect wins or records. With sound enabled, Ryan calls out Perfect Steal and Incredible once when the badge appears. Other grades have no voice line. Replays never repeat the callout.
-- Solo vs AI is an endless run of BO1 games. Enter a display name or leave it blank for a generated alias. Each win draws another random boss and raises the CPU level up to 10. A loss ends the run. The CPU targets 1,000, 820, 670, 550, 450, 365, 295, 225, 160 and 100 ms from the 1,000 HP threshold to impact. The CPU panel shows the target for the current level. The CPU can anticipate incoming projectiles when its sampled time is below 400 ms, usually from level 6. A player can change the timing by damaging the boss early.
-- For quick join, press A or L. A second player can claim the other side within five seconds to start King of the Hill. Otherwise the CPU takes the vacant side.
-- The replay timeline shows the winning cast, entry into the 1,000 HP zone and impact in round time. A second cast and a lead appear only for valid finishes less than 400 ms apart. Watch the replay loop from a fixed angle with a gentle zoom on impact. In PvP, select **Next Game** between rounds or **Results** after a match win. Space performs the same action. Reduced motion shows a stationary camera instead.
-- Blue uses A. Red uses L. Tap either on-screen panel to cast Stormcall.
-- Stormcall deals 1,000 damage after 400 ms. Missiles deal 500 damage, bombs 700 and meteors 850. Cast again 3 seconds after the bolt lands (3.4 seconds between presses). The panel shows your remaining cooldown. Both players can keep attacking after an early hit. The first lethal impact wins, so anticipate incoming damage.
-- The inner ring shows the 400 ms cast time. The outer ring and countdown show the three-second cooldown starting at impact. The top bar tracks the winners in order with blue B and red R markers.
-- For a first test, press as HP enters the striped 1,000 zone. Then try predicting an incoming hit. When the missile reticle turns gold, its time to impact equals the 400 ms Stormcall cast time. Actual HP is red. The gold trail shows recent damage.
-- If an incoming attack takes the last hit, time runs out or both players land the finishing strike together, the result banner counts down three seconds to sudden death. Watch for the pulse that takes the core from 1,200 to 800 HP. Two unresolved tiebreaks end in a draw.
-- Escape or **Back to Menu** next to Settings exits the match. Escape inside Settings closes that dialog. Each round starts with 3 → 2 → 1 → GO! Losing focus restarts the intro on resume or pauses a live match. Press Space or tap to resume after a two-second countdown. Thirty seconds away or two exchanges without a human cast releases the seats.
-- Best of 3 follows Storm Titan, Magma Golem and Celestial Dragon. Best of 5 inserts Frost Guardian and Void Serpent before the dragon. Bosses signal abilities 850 ms before activation. Sudden death resets the cooldowns and suspends boss abilities.
+| Boss             | What to watch                                                      |
+| ---------------- | ------------------------------------------------------------------ |
+| Storm Titan      | No ability. A clean test of timing.                                |
+| Magma Golem      | Fire Pulse clears projectiles in flight. Stormcall still lands.    |
+| Frost Guardian   | White armor adds up to 380 HP.                                     |
+| Void Serpent     | Stormcall misses while it is inside its portal for 1.85 s.         |
+| Celestial Dragon | Heals 420 HP or becomes invulnerable for 1.25 s.                   |
+| Nimbus Sovereign | The 9,000 HP event boss. Cloud Shield dodges everything for 1.5 s. |
 
-| Boss | What to watch |
-| --- | --- |
-| Magma Golem | Fire Pulse clears airborne projectiles. Lightning still lands. |
-| Frost Guardian | The white segment is up to 380 additional HP. Count both white and red against your 1,000 damage. |
-| Void Serpent | Time the end of the 1.85 s portal. Lightning can charge while the serpent is absent. |
-| Celestial Dragon | Watch for 420 healing or 1.25 s of invulnerability. Healing leaves broken armor on the ground. |
-| Nimbus Sovereign | A 9,000 HP sky raptor. Cloud Shield hides Nimbus for 1.5 seconds and dodges all damage. Cast during the last 0.4 seconds to hit on its return. |
+**Modes.** King of the Hill keeps the winner in the seat. Custom Duel is a single match. Both offer best of 1, 3 or 5. Solo vs AI is an endless run against a CPU that gets faster over ten levels.
 
-- High scores shows separate all-time Top 10 tables for Solo and King of the Hill. Each win updates a single streak record with the best steal timing. Both PvP formats share the Hill board.
+## Run a booth
 
-## Booth and spectator setup
+**Booth mode** is on by default. Change it in Settings, or open `/?booth=1` or `/?booth=0`.
 
-The **Booth mode** switch saves your preference in this browser. Use `/?booth=1` to open directly in event mode or `/?booth=0` for standard mode. The switch clears this URL override when toggled. Event mode puts King of the Hill first, uses the sky arena for practice and the opening PvP round, and adds event styling to scorecards and the spectator screen. Solo draws from all six bosses.
+- Matches start as best of 1. An empty name field uses the suggested name, so nobody has to type.
+- An idle menu starts a silent demo after 15 s, with a countdown ring for the last 5 s. An abandoned lobby returns to the menu after 60 s, or 120 s when a champion holds the seat. A countdown warns first, and any key cancels it.
+- After a round, the next game starts by itself after 11 s. The outline around the button shows the time left.
+- Leaving a match or a reign takes two presses of Escape or **Back to Menu**.
+- A filter rejects common abusive names. Moderators can remove a single entry under **Manage names**, export both boards as JSON, or reset them.
+- The spectator screen replays the same events as the game, so it shows the live fight, the winning Stormcall and the Top 10.
+- Scores stay in this browser. There is no account and no server. Reloading the page ends the current reign.
 
-Select Watch demo or leave the main menu idle for 30 seconds (20 seconds in booth mode). Silent attract mode cycles through all six bosses and replays each close finish twice. The Top 10 switches between King of the Hill and Solo every six seconds. Press A or L to join, or Esc to return to the menu. Demo matches never count toward records.
+**Score cards.** On a hosted game, the card shows a QR code that opens the same card on a phone. The card data is part of the link and is not uploaded. A phone cannot open a `localhost` address. To offer codes from a local booth, set `VITE_PUBLIC_URL` to the address of the hosted game before you build.
 
-Enter two distinct display names (up to 16 characters each) to start King of the Hill. After each match, the winner keeps their name and seat with no countdown. Enter a new challenger’s name and choose Start challenge, or choose Retire. Fastest shows the lowest steal timing from rounds won by the champion during matches won in that streak. Older records without timing data show a dash. Defeating a champion with at least three wins triggers Shutdown. The next challenger sees the champion during the countdown.
+**Moderator PIN.** Set `VITE_MODERATOR_PIN` to 4–8 digits before you build. The PIN prevents accidents, not attacks. It is visible in the built files, so do not reuse a private code.
 
-For a second screen, open /?display=1 in another window on the same origin and browser profile. Return focus to the game before starting. The display receives live score updates and the all-time Hill Top 10 through BroadcastChannel. Use one active game window per station.
+**Slow graphics card.** Try Balanced or Performance under **Settings → Graphics**.
 
-IndexedDB keeps records by local match start date. Each reign occupies a single row, sorted by wins and then earliest achievement. A refresh retires the active champion. Session only means records are in memory. Settings use localStorage. Moderator settings remain visible in both main menus. Export JSON downloads local Solo and Hill records. Reset records requires confirmation and clears every saved board and station statistics on that origin.
+## Host it
 
-Moderator settings show completed matches in the last 60 minutes and today’s match count, average match duration, highest Hill streak and shutdowns. A Solo level counts as a match. Duration runs from the opening countdown through the deciding hit, including breaks between rounds. The daily summary uses the local completion date. These station statistics are anonymous and stored separately from the score export.
+`npm run build` writes a static site to `dist/`. Serve it over HTTP, or run `npm run preview` on the booth computer to play without internet. Keep the address and port the same to keep the scores.
 
-Each arena has its own weather, entrance and impact effects. Environmental intensity increases below 35% effective HP on standard boss waves and peaks in the steal zone. Reduced motion holds the weather still and skips entrance movement and arena shockwaves. Run `node tests/arenas.mjs` to verify all six arenas in Chrome, including replay seeks and restoring motion.
+The Dockerfile builds the site and serves it with nginx on `PORT` (8080 by default):
 
-Settings → Graphics controls 3D resolution and particle density. Start with Native (100%). Try Balanced (85%) or Performance (70%) on a slower GPU. Text and controls stay at full resolution. After a production build, compare frame intervals with `node tests/performance.mjs 1 booth 100` and `node tests/performance.mjs 1 booth 70`.
+```sh
+docker build -t perfect-steal .
+docker run --rm -p 8080:8080 perfect-steal
+```
 
-Before opening the booth, listen on the actual speakers at audience distance with the crowd present. Confirm both rare callouts are intelligible over hits and music, countdown beeps remain clear and a replay never repeats the voice. Check the other three grades for silence from the announcer.
+## How it is built
 
-The local PIN discourages accidental changes. The code runs entirely in the browser and the PIN is visible in the bundle. Set `VITE_MODERATOR_PIN` to 4–8 digits before starting Vite or building to override the demo value. Use a separate demo code and never reuse a private credential.
+TypeScript, Babylon.js, Web Audio, IndexedDB and Vite. The bosses are procedural 3D models.
 
-## Serving the game
+| Part                                                   | Files                                                                   |
+| ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Rules, deterministic and independent of the frame rate | `src/battle.ts`, `src/cpu.ts`, `src/practice.ts`                        |
+| Game flow                                              | `src/main.ts`                                                           |
+| Spectator screen                                       | `src/display.ts`                                                        |
+| 3D scene and effects                                   | `src/arena.ts`, `src/guardians.ts`, `src/fracture.ts`, `src/impacts.ts` |
+| Health bar, controls and prompts                       | `src/healthbar.ts`, `src/hud.ts`                                        |
+| Scores, names and cards                                | `src/venue.ts`, `src/names.ts`, `src/card.ts`                           |
 
-Build with npm run build and serve dist over HTTP. For an offline venue, run npm run preview on the booth computer after building. Keep its URL and port stable to retain the same board. All required assets ship with the build. A fresh load from a remote URL requires connectivity.
+A round is a list of timed events. The replay and the spectator screen run the same list again, so they always agree with the result.
 
-The Dockerfile builds the frontend and serves it with nginx on the injected PORT, defaulting to 8080. To test the container locally with a running Docker engine, run docker build -t perfect-steal . followed by docker run --rm -p 8080:8080 perfect-steal. Cloud Run can build from this project directory. Visitors have independent boards, with no account or shared backend.
+## Tests
 
-## Checks
+| Command                   | Checks                                                                            |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| `npm test`                | Rules, timing, tutorial, names and scores                                         |
+| `npm run test:booth`      | 100 accelerated best-of-5 matches, handoffs, timeouts, storage and moderation     |
+| `npm run test:event`      | The built game in real time: touch, settings, fullscreen and the spectator screen |
+| `node tests/arenas.mjs`   | All six arenas, replay seeking and reduced motion                                 |
+| `npm run test:perf`       | Frame times on this computer                                                      |
+| `npm run test:soak -- 30` | 30 minutes of the demo loop                                                       |
 
-- `npm test` covers the simulation, tutorial, timing and scoring.
-- `npm run test:event` exercises the built game in Chrome, including touch, settings, PIN, fullscreen, spectator mode and the event boss.
-- `npm run test:soak -- 30` runs attract mode for 30 minutes, logs browser metrics and checks that a new player can join. Run after building.
-
-After building, run `node tests/performance.mjs 1` and `node tests/performance.mjs 4` separately. Append `standard` to sample Storm Titan instead of the event opener. These sample real-time Chrome animation frames for a short duel at normal speed and with 4× CPU throttling. Raw timestamps and game events go to `.test-artifacts/frames-*.json`. Confirm performance on the venue GPU separately.
-
-Run `npm test` for simulation checks, `npm run build` for type checking and static production output, and `npm run preview` to serve the built files locally.
-
-Run npm run test:booth with desktop Chrome installed for 100 accelerated Bo5 matches in an isolated profile. The test paints the first match and skips drawing the rest. It checks handoff, shutdown, timeout, output files, reload and reset. This does not measure real-time GPU performance. See the [design document](GDD.md) for the full playtest checklist.
-
-## Effects
-
-Nimbus Sovereign is a procedural Babylon.js model with nine halo markers, animated wings and detachable plates. All six arenas use backgrounds generated with OpenAI image generation and stored in `public/forest.png`, `public/arenas.png` and `public/sky.png`. See the [arena artwork credits](public/fx/CREDITS.md#arena-artwork).
-
-The heavy impacts use a Babylon.js volumetric shader, a moving point light, a shockwave and ballistic debris. Flight sprites and sampled audio are bundled locally. See [asset sources and licenses](public/fx/CREDITS.md). Heavy attacks have edge countdowns and advance sound cues. The red bomb and amber meteor rings close at impact. Machine gun, arrow and energy attacks arrive without advance warning.
+The browser tests need Google Chrome. Run `npm run build` before `test:event`, `test:perf` and `test:soak`.
 
 ## License
 
-The original source code and documentation are under the [MIT License](LICENSE). The game’s media, third-party libraries, fonts and trademarks have separate terms. See the [distribution notices](public/licenses/README.md) and [art and audio credits](public/fx/CREDITS.md).
+The code is under the [MIT License](LICENSE). Media, fonts and libraries have their own terms: see the [distribution notices](public/licenses/README.md) and the [art and audio credits](public/fx/CREDITS.md). The arena backgrounds were generated with OpenAI image generation. The two announcer lines were synthesized with Qwen3-TTS.

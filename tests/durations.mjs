@@ -19,8 +19,12 @@ for (const booth of [false, true])
         live.fire(0, open - 400 + Math.floor(random() * 550));
         live.fire(1, open - 400 + Math.floor(random() * 550) + 0.5);
         live.advance(18000);
-        if (live.result?.winner === undefined) throw Error("No winner");
         duration += 3000 + live.result.at;
+        // A tie leads to one pulse, which lands within about four seconds.
+        if (live.result.winner === undefined) {
+          duration += 3000 + 4000;
+          live.result.winner = random() < 0.5 ? 0 : 1;
+        }
         if (++score[live.result.winner] > best / 2) break;
       }
       runs.push(duration / 1000);

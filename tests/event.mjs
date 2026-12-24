@@ -128,7 +128,32 @@ try {
     await board.locator(".eyeline").first().innerText(),
     /Cloud9 · Live/i,
   );
+  // The second screen must mirror a live round, not only the score.
+  await p.bringToFront();
+  await p.click("#hill");
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(300);
+  await p.click("button.primary").catch(() => {});
+  await p.waitForFunction(
+    () => document.querySelector("#countdown").textContent === "GO!",
+  );
+  await p.keyboard.press("a");
+  await board.waitForFunction(
+    () => {
+      const hp = document.querySelector("#hp").textContent;
+      return /^[78],/.test(hp);
+    },
+    null,
+    { polling: 100 },
+  );
+  assert.equal(
+    await board.textContent("#blue small"),
+    await p.textContent("#blue small"),
+  );
+  await p.click("#restart");
+  await p.click("#restart");
   await board.close();
+  await p.evaluate(() => (window.tones.length = 0));
   await p.bringToFront();
   await p.click("#guide");
   await p.tap("#blue");
@@ -148,7 +173,9 @@ try {
   );
   await shot("steal");
   await p.tap("#blue");
-  await p.locator("#retryLesson").waitFor();
+  await p.waitForFunction(() =>
+    /predict/.test(document.querySelector("#message").textContent),
+  );
   await p.click("#restart");
   await p.click("#duel");
   await shot("lineup");
@@ -190,6 +217,8 @@ try {
   );
   assert.equal(await p.locator("#settings #restart").count(), 0);
   await p.getByRole("button", { name: "Back to Menu" }).click();
+  assert.ok(await p.isVisible("#leaveNotice"));
+  await p.getByRole("button", { name: "Back to Menu" }).click();
   await p.waitForSelector("main.home");
   await p.click("#duel");
   await p.getByText("Start match", { exact: true }).click();
@@ -225,8 +254,6 @@ try {
   const tag = p.locator("#gradeTag");
   assert.ok(await tag.isVisible());
   assert.equal(await tag.textContent(), await p.textContent("#grade"));
-  await p.waitForTimeout(3600);
-  assert.ok(await lead.isVisible());
   assert.equal(await lead.textContent(), message);
   const grade = await tag.textContent();
   assert.deepEqual(
@@ -236,13 +263,14 @@ try {
       : [],
   );
   assert.match(await p.textContent("#winner"), /Blue.*Nimbus Sovereign/);
-  await p.setViewportSize({ width: 390, height: 844 });
-  await shot("replay-portrait");
-  await p.tap("#restart");
-  await p.waitForSelector("main.home");
-  assert.ok(await p.isHidden("#restart"));
+  // Nobody presses the button. The results open after eleven seconds.
+  await p.getByText("Rematch", { exact: true }).waitFor({ timeout: 12000 });
   await lead.waitFor({ state: "hidden" });
   await tag.waitFor({ state: "hidden" });
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("main.home");
+  assert.ok(await p.isHidden("#restart"));
   await shot("mobile");
   await p.tap("#guide");
   await shot("lesson");
@@ -251,7 +279,11 @@ try {
     document.querySelector("#hp").textContent.startsWith("800"),
   );
   await p.tap("#red");
-  await p.waitForSelector("#retryLesson");
+  await p.waitForSelector("main.rewinding");
+  await p.waitForSelector("main:not(.rewinding)");
+  await p.waitForFunction(() =>
+    document.querySelector("#hp").textContent.startsWith("1,500"),
+  );
   await shot("complete");
   await p.tap("#rulesLesson");
   await p.getByText("Got it", { exact: true }).click();

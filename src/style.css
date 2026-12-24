@@ -22,7 +22,7 @@ main:before {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("/forest.png") center / 100% 100% no-repeat;
+  background: url("/forest.webp") center / 100% 100% no-repeat;
   transform: scale(var(--zoom, 1));
 }
 main:after {
@@ -118,12 +118,6 @@ button:active {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.slash {
-  display: none;
-}
-.muted .slash {
-  display: block;
 }
 .boss {
   width: 38em;
@@ -257,15 +251,6 @@ em {
   transform: translateX(-50%);
   width: 45%;
 }
-#start {
-  font-size: 2.05em;
-  letter-spacing: 0.035em;
-  color: #141c32;
-  background: linear-gradient(#ffe882, #ffbd32);
-  padding: 0.38em 2em 0.47em;
-  clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
-  box-shadow: inset 0 -0.15em #de8418;
-}
 #tip {
   font-size: 1.16em;
   font-weight: 700;
@@ -328,12 +313,11 @@ em {
 h1,
 #message,
 #call,
-#start,
 .seat strong {
-  font-family: Georgia, serif;
-  font-weight: bold;
-  font-style: normal;
-  letter-spacing: 0.055em;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.02em;
 }
 .brand {
   font-size: 1.55em;
@@ -400,21 +384,8 @@ kbd {
   color: var(--tone);
   background: #041519;
 }
-#start {
-  font-size: 1.45em;
-  letter-spacing: 0.08em;
-  color: #fff1c2;
-  background: linear-gradient(#28756a, #0c413e 70%, #092624);
-  clip-path: none;
-  box-shadow:
-    inset 0 0 0 3px #092421,
-    inset 0 0 0 4px #ab8c4c,
-    0 3px 15px #0007;
-  border: 2px solid #f3d489;
-  padding: 0.78em 2em;
-}
 #message {
-  font-size: 1.65em;
+  font-size: 2.05em;
   color: #ffedbc;
 }
 #call {
@@ -426,26 +397,28 @@ kbd {
   text-shadow: 0 2px 4px black;
 }
 
+/* Incoming heavy hits. Each sits on the side the attack comes from. */
 .danger {
   position: absolute;
   z-index: 2;
   top: 31%;
-  left: 0;
+  left: 7%;
   pointer-events: none;
   background: linear-gradient(100deg, #210d14f5, #14101bde);
   color: #fff1dc;
-  padding: 0.75em 1.65em 0.75em 1em;
+  padding: 0.6em 1.65em 0.65em 1em;
   border-left: 0.4em solid var(--signal);
   clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+  white-space: nowrap;
   --signal: #ff5344;
 }
 .danger.right {
   left: auto;
-  right: 0;
+  right: 7%;
   text-align: right;
   border-left: none;
   border-right: 0.4em solid var(--signal);
-  padding: 0.75em 1em 0.75em 1.65em;
+  padding: 0.6em 1em 0.65em 1.65em;
   clip-path: polygon(10% 0, 100% 0, 100% 100%, 10% 100%, 0 50%);
 }
 .danger.rocket {
@@ -459,20 +432,20 @@ kbd {
 .danger b {
   display: block;
   color: var(--signal);
-  letter-spacing: 0.06em;
-  font-size: 1.13em;
+  letter-spacing: 0.05em;
+  font: 800 1.13em/1.1 Barlow;
 }
 .danger b:before {
   content: "⚠ ";
   color: white;
 }
 .danger span {
-  font-size: 1em;
-  font-weight: 700;
+  font: 900 1.6em/1.1 "Barlow Condensed";
+  font-variant-numeric: tabular-nums;
   white-space: pre;
 }
 .danger.urgent {
-  box-shadow: inset 0 0 2.3em #fa351584;
+  background: linear-gradient(100deg, #6b1116f7, #3a0d14f2);
 }
 
 #ghost,
@@ -491,8 +464,13 @@ kbd {
   background: linear-gradient(#fff, #ffc3a3);
   opacity: 0;
 }
-
 @media (max-aspect-ratio: 3/4) {
+  .danger {
+    left: 3%;
+  }
+  .danger.right {
+    right: 3%;
+  }
   .danger.rocket {
     top: 55%;
   }

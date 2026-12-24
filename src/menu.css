@@ -2,7 +2,7 @@
   display: none !important;
 }
 main[data-boss]:not([data-boss="0"], [data-boss="5"]):before {
-  background-image: url("/arenas.png");
+  background-image: url("/arenas.webp");
   background-size: 200.5% 200.5%;
 }
 main[data-boss="1"]:before {
@@ -18,7 +18,7 @@ main[data-boss="4"]:before {
   background-position: right bottom;
 }
 main[data-boss="5"]:before {
-  background-image: url("/sky.png");
+  background-image: url("/sky.webp");
 }
 header {
   z-index: 6;
@@ -77,9 +77,9 @@ main:not(.home) #menu {
 }
 h2 {
   font:
-    bold 4.28em/1.08 Georgia,
-    serif;
-  letter-spacing: -0.045em;
+    italic 900 4.5em/1.02 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: 0;
   margin: 0.21em 0 0.14em;
   text-transform: uppercase;
   text-shadow: 0 0.04em 0.18em #0007;
@@ -115,20 +115,15 @@ h2 span {
 #formats {
   display: flex;
 }
-#menu .selected,
-#panel .selected {
-  background: #dec282;
-  color: #0b1b1f;
-}
 #menu .mode {
   display: flex;
   align-items: center;
   text-align: left;
   width: 100%;
   font:
-    bold 1.65em Georgia,
-    serif;
-  letter-spacing: 0.045em;
+    italic 900 1.95em/1.1 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: 0.02em;
   margin-top: 0.57em;
   padding: 0.73em 0.91em;
   border-color: #ac955f;
@@ -151,7 +146,7 @@ h2 span {
   stroke-linejoin: round;
 }
 .mode small {
-  font: 700 0.64em Barlow;
+  font: 700 0.56em Barlow;
   color: #bfd7d8;
   text-transform: none;
   letter-spacing: 0.015em;
@@ -187,12 +182,12 @@ aside {
   text-shadow: 0 2px 5px #001;
 }
 #preview {
-  font: bold 2em Georgia;
+  font: italic 900 2.4em/1.1 "Barlow Condensed";
   text-transform: uppercase;
   min-width: 13em;
 }
 #menu aside button {
-  font: 2em Georgia;
+  font: 700 2em Barlow;
   padding: 0 0.43em 0.11em;
   line-height: 1.12;
 }
@@ -231,8 +226,8 @@ aside .row {
     inset 0 0 0 6px #b59a5b55;
 }
 #panel h2 {
-  font-size: 2.55em;
-  margin: 0.4em 0;
+  font-size: 3em;
+  margin: 0.3em 0;
   letter-spacing: 0.01em;
 }
 #panel p,
@@ -371,7 +366,7 @@ aside .row {
     font-size: 4.45em;
   }
   #menu .mode {
-    font-size: 1.89em;
+    font-size: 2.15em;
   }
   #menu button {
     font-size: 1.26em;
@@ -449,7 +444,9 @@ aside .row {
   background: #03191efd;
   color: #f6daa0;
   z-index: 12;
-  font: 700 18px Georgia;
+  font:
+    700 18px Barlow,
+    sans-serif;
   text-align: center;
 }
 #boot button {
@@ -627,7 +624,7 @@ aside .row {
 }
 #winner {
   display: block;
-  font: bold 2em Georgia;
+  font-size: 2em;
   color: var(--winner);
   margin: 0.14em 0;
   text-transform: uppercase;
@@ -646,6 +643,31 @@ aside .row {
     inset 0 0 0 2px #ffe3a9,
     inset 0 0 0 4px #79512c;
   white-space: nowrap;
+  position: relative;
+}
+/* The outline closes as the next game approaches. */
+#nextGame svg {
+  position: absolute;
+  inset: -9px;
+  width: calc(100% + 18px);
+  height: calc(100% + 18px);
+  overflow: visible;
+  pointer-events: none;
+}
+#nextGame rect {
+  x: 2px;
+  y: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  fill: none;
+  stroke: #ffffff30;
+  stroke-width: 4px;
+}
+#nextGame rect + rect {
+  stroke: #fff;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: calc(1 - var(--progress, 0));
+  filter: drop-shadow(0 0 5px var(--winner));
 }
 .rewinding #scan {
   position: absolute;

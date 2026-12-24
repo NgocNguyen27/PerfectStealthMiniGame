@@ -25,7 +25,11 @@
         <div class="tools">
           <span id="eventName">CLOUD9 FAN EVENT</span>
           <span id="soundPrompt" hidden>Tap or press a key for sound</span>
-          <button id="restart" aria-label="Back to Menu" title="Back to Menu (Esc)">
+          <button
+            id="restart"
+            aria-label="Back to Menu"
+            title="Back to Menu (Esc)"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20 12H4m7-7-7 7 7 7" />
             </svg>
@@ -62,10 +66,29 @@
           </button>
           <button id="sound" role="switch" aria-checked="true">Sound</button>
           <div id="mix">
-            <label>Music <input id="musicVolume" type="range" value="20" min="0" max="100" /><output for="musicVolume">20%</output></label>
-            <label>SFX <input id="sfxVolume" type="range" value="100" min="0" max="100" /><output for="sfxVolume">100%</output></label>
+            <label
+              >Music
+              <input
+                id="musicVolume"
+                type="range"
+                value="20"
+                min="0"
+                max="100"
+              /><output for="musicVolume">20%</output></label
+            >
+            <label
+              >SFX
+              <input
+                id="sfxVolume"
+                type="range"
+                value="100"
+                min="0"
+                max="100"
+              /><output for="sfxVolume">100%</output></label
+            >
           </div>
-          <label id="graphicsRow">Graphics
+          <label id="graphicsRow"
+            >Graphics
             <select id="quality" aria-label="3D render quality">
               <option value="100">Native · 100%</option>
               <option value="85">Balanced · 85%</option>
@@ -114,6 +137,53 @@
       <div id="countdown" role="status" hidden></div>
 
       <div id="matchIntro" hidden></div>
+      <div id="brief" hidden>
+        <strong id="briefTitle"></strong>
+        <ul>
+          <li>
+            <span class="keys"
+              ><kbd class="blueKey">A</kbd><kbd class="redKey">L</kbd></span
+            >
+            <small>Cast</small>
+          </li>
+          <li>
+            <span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M14 1 4 14h6l-2 9L19 9h-7z" /></svg
+              >1,000</span
+            >
+            <small>Damage</small>
+          </li>
+          <li>
+            <span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="13" r="8.5" />
+                <path d="M12 13V8M9 1.8h6" /></svg
+              >0.4s</span
+            >
+            <small>Cast time</small>
+          </li>
+          <li>
+            <span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 12a8 8 0 1 1-2.5-5.8M20.5 2v5h-5" /></svg
+              >3s</span
+            >
+            <small>Cooldown</small>
+          </li>
+        </ul>
+      </div>
+      <div id="leaveNotice" role="alert" hidden></div>
+      <div id="idleNotice" role="status" hidden></div>
+      <div id="demoNotice" role="status" hidden>
+        <span id="demoRing" aria-hidden="true"
+          ><svg viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="17" />
+            <circle cx="20" cy="20" r="17" pathLength="1" /></svg
+          ><b id="demoCount"></b
+        ></span>
+        <span>Demo starting<small>Press any key or tap to stay</small></span>
+      </div>
       <div id="recording"><span>REC</span><b id="shotName"></b></div>
       <div id="scan"></div>
       <div id="gradeTag" aria-hidden="true"><strong></strong></div>
@@ -131,7 +201,12 @@
           <strong id="grade"></strong>
         </div>
         <div id="finishTrack"></div>
-        <button id="nextGame">Next Game　›</button>
+        <button id="nextGame">
+          <svg aria-hidden="true">
+            <rect pathLength="1" />
+            <rect pathLength="1" /></svg
+          ><span id="nextLabel">Next Game　›</span>
+        </button>
       </div>
       <div id="drawBanner" role="status" hidden>
         <small id="drawTitle"></small><strong id="drawReason"></strong
@@ -146,7 +221,7 @@
         <section id="center">
           <div id="message"></div>
 
-          <div id="tip">3 s cooldown. Land the last hit.</div>
+          <div id="tip"></div>
           <button id="retryLesson" hidden>Retry</button>
           <button id="soloLesson" hidden>Play solo</button>
         </section>
@@ -167,7 +242,7 @@
               <path fill="#ffe994" d="M16 36L38 25L4 65Z" /></svg
             ><span>Steal</span>
           </h2>
-          <p id="tagline">Time your strike. Land the last hit.</p>
+          <p id="tagline">Time your Stormcall. Land the last hit.</p>
           <button id="solo" class="mode">
             <svg viewBox="0 0 40 40">
               <path d="M23 2 7 23h11l-2 15 17-23H21Z" /></svg
@@ -182,7 +257,7 @@
               /></svg
             ><span
               >King of the Hill<small
-                >Winner stays · Build your win streak</small
+                >PvP · Winner stays · Build your win streak</small
               ></span
             >
           </button>
@@ -214,6 +289,17 @@
       </section>
       <section id="panel" hidden></section>
       <section id="demo" hidden aria-label="Attract mode leaderboard"></section>
+      <dialog id="cardDialog" aria-label="Your score card">
+        <canvas id="cardPreview"></canvas>
+        <div>
+          <div id="cardCode">
+            <canvas id="cardQr"></canvas>
+            <p>Scan to keep your card</p>
+          </div>
+          <button id="cardDownload">Download PNG</button>
+          <button id="cardClose" autofocus>Close</button>
+        </div>
+      </dialog>
     </main>
     <script type="module" src="/src/entry.ts"></script>
   </body>

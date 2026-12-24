@@ -5,7 +5,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e8ac3645-1f52-4d52-91b8-e2929400df0c" name="Changes" comment="" />
+    <list default="true" id="e8ac3645-1f52-4d52-91b8-e2929400df0c" name="Changes" comment="">
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -38,7 +39,9 @@
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "npm.dev.executor": "Run",
+    "npm.test.executor": "Run",
     "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
+    "settings.editor.selected.configurable": "com.intellij.mcpserver.settings",
     "ts.external.directory.path": "F:\\Workspace\\Hackathons\\Cloud9EventMiniGame\\node_modules\\typescript\\lib"
   }
 }]]></component>
@@ -87,7 +90,7 @@
       <workItem from="1797829226171" duration="11000" />
       <workItem from="1797830172822" duration="844000" />
       <workItem from="1797837975744" duration="551000" />
-      <workItem from="1798080284994" duration="334000" />
+      <workItem from="1798080284994" duration="1806000" />
     </task>
     <servers />
   </component>

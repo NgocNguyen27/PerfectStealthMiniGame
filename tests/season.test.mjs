@@ -269,8 +269,11 @@ test("1000 HP threshold, simultaneous fleet and player, and final deadline", () 
   b.fire(0, 17600);
   b.advance(18000);
   assert.equal(b.result.winner, 0);
-  const c = new Battle(0, [{ at: 18000, kind: "rocket" }]);
-  c.hp = 500;
+  const c = new Battle(0, [
+    { at: 16000, kind: "plasma" },
+    { at: 18000, kind: "rocket" },
+  ]);
+  c.hp = 600;
   c.fire(1, 17600);
   c.advance(18000);
   assert.equal(c.result.reason, "Fleet took the kill");

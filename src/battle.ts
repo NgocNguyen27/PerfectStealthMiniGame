@@ -63,6 +63,12 @@ export function lineup(best: number, booth = false) {
 }
 
 export const cooldown = 3000;
+// Keyboards report keys in steps of several milliseconds. A smaller gap says
+// more about the hardware than about the players, so it counts as a tie.
+export const tieWindow = 8;
+// Early casts can move the opening anywhere in a wave. The arena cannot take
+// the last hit until a player with a ready cast has had time to use it.
+export const stealGrace = 900;
 export type Skill = "fire" | "ice" | "void" | "heal" | "immune" | "cloud";
 export const powers = {
   cloud: { label: "Cloud Shield", duration: 1500 },
@@ -72,6 +78,7 @@ export const powers = {
   heal: { label: "Renewal", duration: 850 },
   immune: { label: "Invulnerable", duration: 1250 },
 };
+const dodges = new Set<Skill>(["void", "immune", "cloud"]);
 export const shieldValue = 380,
   healValue = 420;
 export type Power = Hit & { skill: Skill };
@@ -269,13 +276,27 @@ export class Battle {
   blocked(t: number) {
     const phase = this.skills.find(
       (p) =>
-        (p.skill === "void" || p.skill === "immune" || p.skill === "cloud") &&
-        p.at <= t &&
-        t < p.at + powers[p.skill].duration,
+        dodges.has(p.skill) && p.at <= t && t < p.at + powers[p.skill].duration,
     );
     return phase ? phase.at + powers[phase.skill].duration - t : 0;
   }
-  private take(amount: number) {
+  private guarded(at: number, landed = at) {
+    if (this.inRangeSince === undefined) return false;
+    // Count from the moment someone can act: after the opening, after a dodge
+    // and once either cast is back. Read casts from the event list, because a
+    // replay already knows shots that had not been fired at this point.
+    let from = this.inRangeSince;
+    for (const p of this.skills)
+      if (dodges.has(p.skill) && p.at < at)
+        from = Math.max(from, p.at + powers[p.skill].duration);
+    const ready = [0, 0];
+    for (const e of this.events)
+      if (e.side !== undefined && e.at < landed)
+        ready[e.side] = Math.max(ready[e.side], e.at + cooldown);
+    return at < Math.max(from, Math.min(...ready)) + stealGrace;
+  }
+  private take(amount: number, spare = false) {
+    if (spare) amount = Math.min(amount, this.effective - 1);
     const absorbed = Math.min(this.armor, amount);
     this.armor -= absorbed;
     this.hp = Math.max(0, this.hp - (amount - absorbed));
@@ -350,58 +371,57 @@ export class Battle {
       }
       const before = this.hp;
       for (const e of active)
-        if (e.side === undefined) this.take(weapons[e.kind][0]);
+        if (e.side === undefined) {
+          this.take(weapons[e.kind][0], this.guarded(at));
+          this.trackRange(at);
+        }
       if (!this.hp) this.result = { at, reason: "Fleet took the kill" };
       else {
         const shots = active.filter((e) => e.side !== undefined);
-        this.trackRange(at);
         const before = this.effective;
         for (const shot of shots) this.lastStrike[shot.side!] = at;
         this.take(shots.length * weapons.player[0]);
         if (!this.hp) {
           this.lethalHP = before;
-          if (shots.length === 2)
-            this.result = { at, reason: "Simultaneous hit" };
-          else {
-            const winner = shots[0].side!;
-            const rival = this.shots[1 - winner];
-            // Compare scheduled impacts at input precision, independent of FPS.
-            const delta = rival ? Math.round((rival.at - at) * 1000) / 1000 : 0;
-            const inbound = this.events
-              .slice(this.cursor)
-              .reduce(
-                (d, e) =>
-                  d +
-                  (e.at <= at + delta &&
-                  !e.cleared &&
-                  !this.blocked(e.at) &&
-                  e.side === undefined
-                    ? weapons[e.kind][0]
-                    : 0),
-                0,
-              );
-            const closeFinish =
-              delta > 0 &&
-              delta < 400 &&
-              inbound < before &&
-              at + delta <= this.limit &&
-              !this.blocked(at + delta) &&
-              !this.skills.some((p) => p.at > at && p.at <= at + delta);
-            // Never round a qualifying lead up to the excluded 400 ms.
-            const leadMs = closeFinish
-              ? Math.min(399, Math.floor(delta))
-              : undefined;
-            this.result = {
-              at,
-              winner,
-              leadMs,
-              reason:
-                leadMs === undefined
-                  ? before + " HP before impact"
-                  : (delta < 1 ? "<1" : leadMs) + " ms ahead",
-              reactionMs: Math.round(at - (this.inRangeSince ?? at)),
-            };
-          }
+          const winner = shots[0].side!;
+          const rival = this.shots[1 - winner];
+          // Compare scheduled impacts at input precision, independent of FPS.
+          const delta = rival ? Math.round((rival.at - at) * 1000) / 1000 : 0;
+          const inbound = this.events
+            .slice(this.cursor)
+            .reduce(
+              (d, e) =>
+                d +
+                (e.at <= at + delta &&
+                !e.cleared &&
+                !this.blocked(e.at) &&
+                e.side === undefined
+                  ? weapons[e.kind][0]
+                  : 0),
+              0,
+            );
+          const viable =
+            delta > 0 &&
+            delta < 400 &&
+            (inbound < before || this.guarded(at + delta, at)) &&
+            at + delta <= this.limit &&
+            !this.blocked(at + delta) &&
+            !this.skills.some((p) => p.at > at && p.at <= at + delta);
+          // Never round a qualifying lead up to the excluded 400 ms.
+          const leadMs = viable ? Math.min(399, Math.floor(delta)) : undefined;
+          this.result =
+            shots.length === 2 || (viable && delta < tieWindow)
+              ? { at, reason: "Simultaneous hit" }
+              : {
+                  at,
+                  winner,
+                  leadMs,
+                  reason:
+                    leadMs === undefined
+                      ? before + " HP before impact"
+                      : leadMs + " ms ahead",
+                  reactionMs: Math.round(at - (this.inRangeSince ?? at)),
+                };
         } else if (shots.length) {
           this.trackRange(at);
           for (const s of shots) this.early[s.side!] = this.effective;

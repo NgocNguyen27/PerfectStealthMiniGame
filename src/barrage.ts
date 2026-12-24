@@ -31,7 +31,7 @@ export function barrage(canvas: HTMLCanvasElement) {
     div.hidden = true;
     div.innerHTML = "<b></b><span></span>";
     div.children[0].textContent =
-      kind === "bomb" ? "SUPER BOMB" : kind === "rocket" ? "MISSILE" : "METEOR";
+      kind === "bomb" ? "BOMB" : kind === "rocket" ? "MISSILE" : "METEOR";
     parent.append(div);
     return { kind, div };
   });
@@ -315,7 +315,7 @@ export function barrage(canvas: HTMLCanvasElement) {
         const warningText =
           "−" +
           weapons[k][0] +
-          " HP  ·  " +
+          " · " +
           (Math.ceil(left / 100) / 10).toFixed(1) +
           "s";
         if (badge.children[1].textContent !== warningText)

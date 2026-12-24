@@ -21,20 +21,35 @@ async function boot() {
   const overlay = document.querySelector("#boot")!;
   try {
     if (new URLSearchParams(location.search).get("display") === "1") {
-      await within(
+      const display = await within(
         import("./display"),
-        20000,
+        60000,
         "The spectator display failed to load.",
       );
+      await within(
+        display.ready,
+        12000,
+        "3D graphics did not start. Check browser hardware acceleration and retry.",
+      );
+      overlay.remove();
       return;
+    }
+    const code = location.hash.match(/^#card=([\w-]+)$/)?.[1];
+    if (code) {
+      const [{ cardPage, decodeCard }] = await Promise.all([
+        import("./card"),
+        import("./fonts"),
+      ]);
+      const card = decodeCard(code);
+      if (card) return void (await cardPage(card));
     }
     if (!document.createElement("canvas").getContext("webgl2"))
       throw Error("Enable hardware acceleration in a WebGL 2 browser.");
     overlay.textContent = "Loading arenas…";
-    const images = ["/forest.png", "/arenas.png", "/sky.png"].map((src) => {
+    const images = ["/forest.webp", "/arenas.webp", "/sky.webp"].map((src) => {
       const img = new Image();
       img.src = src;
-      if (src === "/sky.png") {
+      if (src === "/sky.webp") {
         img.id = "skyBackdrop";
         img.hidden = true;
         document.body.append(img);
@@ -43,7 +58,7 @@ async function boot() {
     });
     const [game] = await within(
       Promise.all([import("./main"), ...images]),
-      25000,
+      60000,
       "Game files or backgrounds took too long to load.",
     );
     overlay.textContent = "Preparing the arena…";
