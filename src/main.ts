@@ -460,14 +460,17 @@ el("settingsOpen").onclick = () => {
   el("demoNotice").hidden = true;
   settings.showModal();
 };
-settings.onclose = () => {
+// A busy browser can send the close event late, so the game loop also calls this.
+function settingsClosed() {
+  if (!settingsSince) return;
   lockSettings();
   menuTime = now();
   lesson?.shift(menuTime - settingsSince);
   if (phase === "result" && replay) since += menuTime - settingsSince;
   settingsSince = 0;
   if (paused && document.hasFocus()) resume();
-};
+}
+settings.onclose = settingsClosed;
 el("settingsClose").onclick = () => settings.close();
 el("boothSwitch").onclick = () => {
   setBooth(!booth);
@@ -765,6 +768,7 @@ function start(m: Mode, side: Side = 0, entries?: string[]) {
     return;
   }
 
+  leaveUntil = 0;
   el("idleNotice").hidden = el("leaveNotice").hidden = true;
   clearReplay();
   close();
@@ -974,6 +978,7 @@ function record(w: Side) {
 function finish() {
   clearReplay();
   phase = "end";
+  endedAt = now();
   if (mode !== "hill") deadline = now() + 10000;
 
   const w = scores.indexOf(target());
@@ -1038,6 +1043,9 @@ function finish() {
   }
   publish();
 }
+// The results can open by themselves under a key that was meant for the replay.
+let endedAt = 0;
+const mashed = () => now() - endedAt < 600;
 function restartMatch() {
   start(
     mode,
@@ -1048,14 +1056,17 @@ function restartMatch() {
   );
 }
 function waiting() {
+  // Leave time to scan the code on an open score card.
+  if (cardDialog.open)
+    deadline = Math.max(deadline, Math.min(now() + 10000, activity + 60000));
   const sec = Math.ceil((deadline - now()) / 1000);
   if (phase === "join") {
     if (sec <= 0) start("solo", human);
-    else el("clock").textContent = "Solo vs Level 1 CPU in " + sec;
+    else setText(el("clock"), "Solo vs Level 1 CPU in " + sec);
     return;
   }
   if (sec <= 0) home();
-  else el("clock").textContent = "Returning to menu · " + sec + "s";
+  else setText(el("clock"), "Returning to menu · " + sec + "s");
 }
 function refreshSkills(t: number) {
   skills.forEach((skill, i) =>
@@ -1300,7 +1311,7 @@ function fire(i: Side, stamp: number) {
     return;
   }
   if (phase === "end") {
-    restartMatch();
+    if (!mashed()) restartMatch();
     return;
   }
   if (cpuSide(i)) return;
@@ -1372,6 +1383,7 @@ seats.forEach(
   (seat, i) =>
     (seat.onpointerdown = (e) => {
       e.preventDefault();
+      if (e.button) return;
       fire(i as Side, e.timeStamp);
     }),
 );
@@ -1403,7 +1415,7 @@ window.addEventListener("keydown", (e) => {
     else if (phase === "result" && replay) nextGame();
     else if ((phase === "idle" && panel.hidden) || phase === "demo")
       customDuel();
-    else if (phase === "end" && !crown) restartMatch();
+    else if (phase === "end" && !crown && !mashed()) restartMatch();
   }
 });
 window.addEventListener("blur", () => {
@@ -1496,9 +1508,9 @@ let loaded = false;
 let activity = 0;
 for (const event of ["pointerdown", "keydown"])
   window.addEventListener(event, () => (activity = now()), { capture: true });
-// Return an abandoned booth to attract mode. A champion waits longer.
 // An idle menu shows a countdown ring before the demo starts.
 const demoWarning = 5000;
+// Return an abandoned booth to attract mode. A champion waits longer.
 function unattended(current: number) {
   if (!booth || phase !== "names") return false;
   const limit = crown ? 120000 : 60000;
@@ -1590,6 +1602,7 @@ arena.run(() => {
     }
     return;
   }
+  settingsClosed();
   const current = now();
   if (phase === "play" && current - lastFrame > 250 && !paused) {
     pause();
@@ -1602,11 +1615,11 @@ arena.run(() => {
       return;
     }
     if (!resuming) {
-      el("call").textContent = "Paused · Space or tap to resume";
+      setText(el("call"), "Paused · Space or tap to resume");
       return;
     }
     if (current < resuming) {
-      el("call").textContent = "";
+      setText(el("call"), "");
       countdown(String(Math.ceil((resuming - current) / 1000)));
       return;
     }
@@ -1777,18 +1790,15 @@ arena.run(() => {
     countdown();
 
     if (replay && r.winner !== undefined) {
-      // The close event can arrive a frame late, so wait for its time shift.
-      if (!settingsSince) {
-        el("nextGame").style.setProperty(
-          "--progress",
-          String(Math.min(1, t / autoNext)),
-        );
-        if (t >= autoNext) {
-          nextGame();
-          // Do not start a round that cannot receive any keys.
-          if (!document.hasFocus()) pause();
-          return;
-        }
+      el("nextGame").style.setProperty(
+        "--progress",
+        String(Math.min(1, t / autoNext)),
+      );
+      if (t >= autoNext) {
+        nextGame();
+        // Do not start a round that cannot receive any keys.
+        if (!document.hasFocus()) pause();
+        return;
       }
       const frame = replayFrame(t);
       timeline.seek(lowMotion ? 0 : frame.offset);

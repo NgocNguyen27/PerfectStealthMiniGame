@@ -461,7 +461,7 @@ try {
   await p.click("#settingsClose");
   await tick(1);
   assert.ok(await p.isVisible("#nextGame"));
-  await tick(2000);
+  await tick(2500);
   assert.ok(await p.isHidden("#nextGame"));
   await tick(1);
   assert.equal(await p.locator("#series .step[data-side]").count(), 1);
@@ -469,7 +469,17 @@ try {
   assert.equal(await p.textContent("#nextLabel"), "Results");
   await tick(8000);
   assert.ok(await p.getByText("Rematch", { exact: true }).isVisible());
-  await leave();
+  // A late press for the replay must not skip the results.
+  await p.keyboard.press("a");
+  await tick(500);
+  assert.ok(await p.getByText("Rematch", { exact: true }).isVisible());
+  // An open score card stays long enough to scan, but not forever.
+  await p.getByText("Save card", { exact: true }).click();
+  for (let i = 0; i < 5; i++) await tick(9000);
+  assert.ok(await p.isVisible("#cardPreview"));
+  for (let i = 0; i < 3; i++) await tick(9000);
+  assert.ok(await p.isHidden("#cardPreview"));
+  assert.ok(await p.isVisible("#menu"));
   await p.click("#hill");
   await p.click('[data-best="5"]');
   await p.locator("#name0").fill("Lan Anh");
@@ -671,6 +681,8 @@ try {
   await p.reload();
   await p.waitForSelector("#boot", { state: "detached" });
   assert.match(await p.locator("#record").innerText(), /SESSION ONLY/);
+  // Slow files keep loading behind the menu. Let them finish first.
+  await p.waitForLoadState("networkidle");
   const failed = [];
   p.on("requestfailed", (r) => failed.push(r.url()));
   await ctx.setOffline(true);

@@ -2,6 +2,7 @@ import { celestial } from "./dragon";
 import { nimbus } from "./nimbus";
 import { cloudPhase } from "./cloud";
 import { eventBoss } from "./battle";
+import { mergePieces } from "./merge";
 import { plating } from "./plates";
 import { TransformNode as Node } from "@babylonjs/core/Meshes/transformNode";
 import type { Mesh } from "@babylonjs/core/Meshes/mesh";
@@ -486,6 +487,8 @@ export function guardians(shape: Shape, canvas: HTMLCanvasElement, rig: Node) {
       shard(head, 0, 0.72, -0.59, 0.48, 1.04, 0, glow);
     }
     const drop = build();
+    for (const node of [root, ...root.getChildTransformNodes()])
+      mergePieces(node);
     const rest = parts.map((n) => n.position.clone());
     const skins = new Map<StandardMaterial, Color3>();
     for (const m of root.getChildMeshes()) {

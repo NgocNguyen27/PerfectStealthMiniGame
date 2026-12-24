@@ -76,7 +76,7 @@ export function healthBar(root: HTMLElement) {
     return total;
   }
   function react(b: Battle, time: number, total: number, still: boolean) {
-    const response = feedback(b, time);
+    const response = feedback(b, time, still);
     ghost.style.width = (response.ghost / total) * 100 + "%";
     flash.style.opacity = String(response.flash * 0.45);
     track.style.transform = still

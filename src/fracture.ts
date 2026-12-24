@@ -1,4 +1,5 @@
 import type { Battle } from "./battle";
+import { mergePieces } from "./merge";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import type { Mesh } from "@babylonjs/core/Meshes/mesh";
@@ -6,10 +7,8 @@ import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { CreateIcoSphere } from "@babylonjs/core/Meshes/Builders/icoSphereBuilder";
 
-const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-
 // Rebuild the response from impact timestamps, including during slow-motion replay.
-export function feedback(b: Battle, time: number) {
+export function feedback(b: Battle, time: number, still: boolean) {
   let flash = 0,
     ghost = b.hp,
     shake = 0;
@@ -22,10 +21,10 @@ export function feedback(b: Battle, time: number) {
     flash = Math.max(flash, decay * decay * strength);
     const f = Math.min(1, Math.max(0, (age - 195) / 475));
     ghost += d.loss * (1 - f * f * (3 - 2 * f));
-    if (!reduce.matches) shake += Math.sin(age * 0.14) * decay * strength;
+    if (!still) shake += Math.sin(age * 0.14) * decay * strength;
   }
   return {
-    flash: flash * (reduce.matches ? 0.33 : 1),
+    flash: flash * (still ? 0.33 : 1),
     ghost,
     shake: Math.max(-1, Math.min(1, shake)),
   };
@@ -98,6 +97,7 @@ export function fracture(
   boss: TransformNode,
   arms: TransformNode[],
   head: TransformNode,
+  keep: Mesh[],
 ) {
   const scene = boss.getScene(),
     shadow = ground(scene);
@@ -187,6 +187,12 @@ export function fracture(
     }
     const { bottom, q: turn } = contact;
     points.length = 0;
+    mergePieces(pivot, keep);
+    const pieces = pivot.getChildMeshes(true).map((mesh) => ({
+      mesh,
+      mat: mesh.material as StandardMaterial,
+      broken: debris.get(mesh.material as StandardMaterial)!,
+    }));
     pivot.setParent(host);
     const rest = pivot.position.clone(),
       shade = shadow();
@@ -205,7 +211,7 @@ export function fracture(
           pivot.parent = host;
           pivot.position.copyFrom(rest);
           pivot.rotationQuaternion!.copyFrom(unit);
-          for (const p of members) p.mesh.material = p.mat;
+          for (const p of pieces) p.mesh.material = p.mat;
           detached = false;
         }
         const position = pivot.computeWorldMatrix(true).getTranslation();
@@ -221,7 +227,7 @@ export function fracture(
       if (!detached) {
         detached = true;
         pivot.parent = null;
-        for (const p of members) p.mesh.material = p.broken;
+        for (const p of pieces) p.mesh.material = p.broken;
       }
       // Reconstruct release from the simulation clock, even when replay starts mid-fall.
       const t = Math.max(0, (time - hit) / 1000);

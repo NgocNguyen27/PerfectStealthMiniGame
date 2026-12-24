@@ -23,7 +23,7 @@ import { CreateIcoSphere } from "@babylonjs/core/Meshes/Builders/icoSphereBuilde
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { CreateTorus } from "@babylonjs/core/Meshes/Builders/torusBuilder";
-import { Battle } from "./battle";
+import { Battle, bosses } from "./battle";
 
 export function createArena(canvas: HTMLCanvasElement) {
   const engine = new Engine(canvas, true, { alpha: true, stencil: true });
@@ -464,7 +464,7 @@ export function createArena(canvas: HTMLCanvasElement) {
   for (const meshes of batches.values())
     Mesh.MergeMeshes(meshes, true, true)?.freezeWorldMatrix();
   const impacts = createImpacts(scene);
-  const breakApart = fracture(boss, arms, head);
+  const breakApart = fracture(boss, arms, head, [torso, crest, core]);
   const move = guardians(shape, canvas, rig);
   const restored = new Battle(0, []);
   const climates = [
@@ -523,7 +523,7 @@ export function createArena(canvas: HTMLCanvasElement) {
     arms.forEach(
       (a, i) => (a.position.y = 0.77 + 0.13 * Math.sin(clock * 2 + i * 2)),
     );
-    const flash = feedback(b, t + after).flash;
+    const flash = feedback(b, t + after, still).flash;
     if (b.boss === 0) {
       if (!boss.isEnabled()) boss.setEnabled(true);
       breakApart(b, t + after, flash);
@@ -659,6 +659,11 @@ export function createArena(canvas: HTMLCanvasElement) {
           done();
         });
       });
+    }
+    // Build every boss now. The first build stalls a countdown by up to 100 ms.
+    for (let id = 1; id < bosses.length; id++) {
+      render(new Battle(0, [], id), -1, 0, null, 0);
+      await new Promise((done) => setTimeout(done));
     }
     render(preview, -1, 0, null, 0);
   }
